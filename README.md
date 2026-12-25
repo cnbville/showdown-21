@@ -6,7 +6,13 @@ A whole school for blackjack, from the first hand to counting cards. It is free,
 
 ## Get it for your Mac
 
-The app that keeps itself up to date is being prepared. Its download appears here with the first release.
+**[Download Twenty-One School](https://github.com/cnbville/showdown-21/releases/latest/download/Twenty-One-School.dmg)** (2 MB, for every Mac with macOS 13 or newer)
+
+1. Open the file and drag the school into Applications.
+2. Open the school. The first time your Mac refuses, because Apple has not checked this app.
+3. Open System Settings > Privacy & Security, scroll down and press **Open Anyway**. You do this once.
+
+You never download it again: when something in the school is fixed or added, the app fetches it by itself. Your progress stays.
 
 ## What is in it
 
@@ -23,4 +29,4 @@ The app works without internet. Three things need the online school, which its o
 
 ## For whoever changes the school
 
-[docs/source.md](docs/source.md) explains the files, the lessons and the tests.
+[docs/source.md](docs/source.md) explains the files, the lessons and the tests, and [mac/README.md](mac/README.md) the app.
