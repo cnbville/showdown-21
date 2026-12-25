@@ -13,7 +13,7 @@
    "minutes": 5,
    "goals": [
     "Say what the goal of blackjack is",
-    "Know the ways to win, lose and push",
+    "Know what every card counts",
     "Understand where the casino's profit comes from"
    ],
    "keep": [
@@ -27,11 +27,18 @@
     },
     {
      "t": "h",
+     "text": "What the cards count"
+    },
+    {
+     "t": "values"
+    },
+    {
+     "t": "h",
      "text": "The higher total wins, up to 21"
     },
     {
      "t": "p",
-     "text": "You start with 2 cards, and so does the dealer. You may take more cards, one at a time, for as long as you like. When you are happy with your total, the dealer plays. Then the two totals are compared."
+     "text": "Add up what your cards count, and you have your total. You start with 2 cards, and so does the dealer. You may take more cards, one at a time, for as long as you like. When you are happy with your total, the dealer plays. The dealer has no choice: with 16 or less the dealer takes a card, with 17 or more the dealer stops. Then the two totals are compared."
     },
     {
      "t": "round",
@@ -83,7 +90,7 @@
       },
       {
        "term": "Blackjack",
-       "def": "An ace and a card worth 10 as your first two cards. It is the best hand in the game and pays extra."
+       "def": "An ace and a card worth 10 as your first two cards. That is 21 at once. It is the best hand in the game and pays extra."
       }
      ]
     },
@@ -120,12 +127,6 @@
     {
      "t": "p",
      "text": "You play first. If you bust, your bet is gone, even if the dealer busts a minute later. That small detail pays for the whole building. Good decisions shrink the casino's share to less than half a cent for every dollar you bet, and those decisions are what this school teaches."
-    },
-    {
-     "t": "callout",
-     "tone": "tip",
-     "title": "The game in one sentence",
-     "text": "Beat the dealer's total without going over 21. If a friend asks how blackjack works, that sentence is enough to start."
     }
    ],
    "check": [
@@ -621,7 +622,7 @@
      "t": "callout",
      "tone": "rule",
      "title": "Two things to look at",
-     "text": "Your own cards and the dealer's open card. For now, every decision you make depends on these two and on nothing else."
+     "text": "Your own cards and the dealer's open card. For now, every decision you make depends on these two and on nothing else. Players name both in one breath: \"12 against a 6\" means that you have 12 and the dealer shows a 6."
     },
     {
      "t": "p",

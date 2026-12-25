@@ -1,8 +1,11 @@
-/* New in the school: a row of cards on the home page until it is put away. For the next version: new cards at the top, and another ID. */
+/* New in the school: a row of cards on the home page until it is put away. Something new gets a card at the top, under the version it comes with (the
+   number in the file VERSION). Whoever has put the row away sees only the cards of later versions. */
 (function () {
 "use strict";
-const { esc, fan } = window.UI, KEY = "twenty-one-news", ID = "1.1";
-const NEW = [
+const { esc, fan } = window.UI, KEY = "twenty-one-news";
+const NEW = [["1.2", [
+  ["rules", "The rules on one page", "The goal, the cards, your moves and what it pays. The button Rules opens it anywhere", "#0e6b45", ["As", "Kh"]]
+]], ["1.1", [
   ["class", "An evening together", "Name a day and a time, and your friends say if they come", "#1f3a5f", ["Qd", "Kc"]],
   ["watch-late-card", "The dealer's late card", "Six new hands to watch: a European table, surrender, a betting system, a tournament", "#7a1f5c", ["7c", "4h"]],
   ["table-test", "Table test", "Thirty hands without a coach. With 90% right the certificate is yours", "#1f3a8a", ["Tc", "6d"]],
@@ -28,14 +31,14 @@ const NEW = [
   ["night", "Blackjack night", "For an evening at home with real cards. This page keeps the chips", "#4a3a8a", ["Js", "Jd"]],
   ["card", "Strategy card", "The chart for your table as a picture to take along", "#0f766e", ["Kc", "5d"]],
   ["search", "Search", "One word, and every lesson, hand and tool that has it", "#1f3a5f", ["Kd", "2c"]]
-];
-const off = () => { try { return localStorage.getItem(KEY) === ID; } catch (e) { return false; } };
+]]];
+const seen = () => { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }, later = (a, b) => a.localeCompare(b, "en", { numeric: true }) > 0;
 // a card only leads to something that is there
 const there = h => { const m = h.match(/^(course|lesson|drill)-(.+)$/); return !m ? window.PAGES.some(p => p.re.test(h)) : m[1] === "course" ? !!window.Page.courseById[m[2]] : m[1] === "lesson" ? !!window.Page.byId[m[2]] : window.Drills.LIST.some(d => d.id === m[2]); };
 const shelf = () => {
-  const L = off() ? [] : NEW.filter(x => there(x[0])); if (!L.length) return "";
+  const at = seen(), L = NEW.filter(([v]) => later(v, at)).flatMap(([, cards]) => cards).filter(x => there(x[0])); if (!L.length) return "";
   return window.Page.shelf("New in the school", '<button type="button" class="linkish" id="news-off">Put away</button>', L.map(([h, t, s, color, art]) => `<a class="drillcard" style="--accent:${color}" href="#${h}">${fan(art)}<span class="dc-text"><b>${esc(t)}</b><small>${esc(s)}</small></span><span class="st-pill">New</span></a>`).join(""), "rail-news");
 };
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#news-off"); if (!b) return; try { localStorage.setItem(KEY, ID); } catch (x) {} const s = b.closest(".st-shelf"); if (s) s.remove(); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#news-off"); if (!b) return; try { localStorage.setItem(KEY, NEW[0][0]); } catch (x) {} const s = b.closest(".st-shelf"); if (s) s.remove(); });
 window.News = { shelf };
 })();

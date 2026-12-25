@@ -17,7 +17,7 @@ const WIDGETS = {
 const BLOCKS = {
   lead: ["text"], p: ["text"], h: ["text"], list: ["items"], steps: ["items"], callout: ["tone", "title", "text"],
   cards: ["label", "cards", "name", "total", "caption"], hand: ["hero", "up", "dealer", "caption"], round: ["dealer", "hero", "result", "pays", "hands", "h17", "caption"],
-  formula: ["name", "expr", "lines"], table: ["head", "rows", "caption"], terms: ["items"], quiz: ["q", "cards", "up", "dealer", "totals", "rules", "options", "answer", "why"], spot: null, widget: null
+  formula: ["name", "expr", "lines"], values: [], table: ["head", "rows", "caption"], terms: ["items"], quiz: ["q", "cards", "up", "dealer", "totals", "rules", "options", "answer", "why"], spot: null, widget: null
 };
 const SPOT = ["id", "title", "about", "difficulty", "game", "rules", "hero", "up", "dealer", "tc", "bet", "line", "story", "options", "lesson"];
 const ABOUT = ["hard", "soft", "pair", "surrender", "insurance", "count", "bet", "table"], ACTS = ["hit", "stand", "double", "split", "surrender", "insure", "no"];
@@ -151,7 +151,7 @@ for (const f of files) {
       if (!Array.isArray(l.keep) || l.keep.length < 2 || l.keep.length > 3) E(w, "needs 2 or 3 lines to keep"); else l.keep.forEach((g, k) => text(`${w} keep[${k}]`, g, 120));
       const bl = l.blocks || []; const most = c.level === "Extra" ? 16 : 13 /* one lesson for a whole game */; if (bl.length < 6 || bl.length > most) E(w, `has ${bl.length} blocks, needs 6 to ${most}`); if (bl[0] && bl[0].t !== "lead") E(w, "the first block must be a lead");
       if (!bl.some(b => ["widget", "quiz", "spot"].includes(b.t))) E(w, "needs an interactive block");
-      if (!bl.some(b => ["cards", "hand", "round", "formula", "spot", "table"].includes(b.t) || (b.t === "widget" && Object.keys(b).length > 2) || (b.t === "quiz" && b.cards) || (b.t === "callout" && b.tone === "example"))) W(w, "has no cards or worked numbers");
+      if (!bl.some(b => ["cards", "hand", "round", "formula", "spot", "table", "values"].includes(b.t) || (b.t === "widget" && Object.keys(b).length > 2) || (b.t === "quiz" && b.cards) || (b.t === "callout" && b.tone === "example"))) W(w, "has no cards or worked numbers");
       bl.forEach((b, k) => { block(`${w} blocks[${k}] ${b && b.t}`, b); if (b && b.t === "widget") { const key = JSON.stringify(b); used[key] = (used[key] || 0) + 1; if (used[key] > 1) W(w, `widget ${b.id} is used twice with the same props`); } });
       if (!Array.isArray(l.check) || l.check.length < 3 || l.check.length > 5) E(w, "check needs 3 to 5 questions"); else l.check.forEach((q, k) => quiz(`${w} check[${k}]`, q));
       // reading time: 200 words a minute, 20 seconds for a question, 45 for something to try
