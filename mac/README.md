@@ -6,7 +6,7 @@ This app is made the same way as the one of the [poker school](https://github.co
 
 | File | What it is |
 | --- | --- |
-| `school.json` | Everything that belongs to this school: name, id, address, repository, the menu "Go" |
+| `school.json` | Everything that belongs to this school: name, id, address, repository, the menu "Go". And the level of the app, see below |
 | `main.m` | The app |
 | `build.py` | Builds the app, the .dmg, the .zip, `school.pack` and `update.json` |
 | `test.py` | Tries the finished app on a real Mac, with a small server in the place of GitHub |
@@ -20,8 +20,8 @@ This app is made the same way as the one of the [poker school](https://github.co
 1. A push to `main` starts `.github/workflows/release.yml`. It tests the site, builds the app on a Mac, tries it there (`test.py`) and makes a release with four files whose names never change: `Twenty-One-School.dmg`, `Twenty-One-School.zip`, `school.pack` and `update.json`. This takes a few minutes. A change that touches only .md files makes no release.
 2. The installed apps read `https://github.com/cnbville/showdown-21/releases/latest/download/update.json` when they start, when somebody comes back to the window, and every 15 minutes. It holds the number of the newest version, and the size and SHA-256 of its files.
 3. When that version is newer, the app fetches `school.pack`, the whole site in one compressed file. It checks size and SHA-256, keeps it in `~/Library/Application Support/school.twentyone.mac/` and shows it: at once when nobody has touched the page yet, otherwise with the next page or with the button "Update" in the top bar.
-4. A version has 20 seconds to show its first page. If it does not, the app goes back to the last good one and leaves the bad one alone.
-5. Changes to the app itself are rare. They raise the "level" in `update.json`. Then the app fetches the .zip as well, checks its signature and puts it in its own place. The new app runs from the next start on. Where that is not possible, for example when it was started from the disk image, the You page offers the download.
+4. A version has 20 seconds to show its first page, counted from the moment it is in the window. If it does not, the app goes back to the last good one and leaves the bad one alone. When the web engine drops the new page on its way in, because the old one changed its address in the same moment, the app asks for it again.
+5. Changes to the app itself are rare. Whoever downloads the .dmg from then on has them. The apps that are already installed only take them when "level" in `school.json` goes up by one, so raise it only when they need the change: then the app fetches the .zip as well, checks its signature and puts it in its own place. The new app runs from the next start on. Where that is not possible, for example when it was started from the disk image, the You page offers the download. An app that could not be put in its place is not tried again.
 
 `VERSION` holds the first two numbers of the version. The third one counts up by itself with every release.
 
