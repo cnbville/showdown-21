@@ -14,7 +14,8 @@ It is a plain static site. There is no framework and no build tool to install. "
 | `content/` | The lessons as JSON, one file per course, plus the glossary, the syllabus and the told hands (`_watch.js`) |
 | `engine/` | The blackjack engine (exact odds, charts, index plays). Copied into `site/js/` |
 | `tools/` | Format description (`SPEC.md`), checks, build step and tests |
-| `mac/` | What makes the Mac app this school: name, menu, icon, font |
+| `mac/` | The Mac app that updates itself, see [mac/README.md](../mac/README.md) |
+| `.github/workflows/` | What GitHub does with a push: `release.yml` tests, builds and releases, `macs.yml` tries the app on four kinds of Mac, `safari.yml` opens every page in the real Safari |
 
 ## What is where in `site/js/`
 
@@ -23,10 +24,12 @@ It is a plain static site. There is no framework and no build tool to install. "
 | `bj.js` | Exact odds for every hand and set of rules, charts, house edge, counting plays. Always the same as `engine/bj.js` |
 | `ui.js`, `store.js` | Cards, icons, messages, keeping the screen on; progress and notebook, on the device and on claude.ai |
 | `online.js` | The address of the online school. Empty here, see "Online version" |
+| `update.js` | The page's side of the updates in the Mac app. Has to be the first script of the page. Does nothing in a browser |
 | `round.js`, `players.js`, `coach.js` | The rules of a round, the computer players, the grades and reasons for each move |
 | `board.js`, `table.js`, `lobby.js` | The drawn table and the review of a round, the practice tables with their reports and two hands at once, the Play page |
 | `test.js`, `sound.js` | The table test (30 picked hands, 90% to pass); quiet card and chip sounds, off until somebody switches them on |
 | `lesson.js`, `drills.js`, `widgets.js` | Lessons, drills and exams, calculators and charts |
+| `help.js` | The rules on one page (`#rules`). Every button with `data-help` opens them on top of the page somebody is on. Also draws what the cards count |
 | `listen.js`, `short.js` | A lesson read aloud; a course "In short", from the field `keep` of every lesson |
 | `lab.js` | The lab: plays thousands of evenings with any way to play and to bet. `create()` is the simulator and also runs in Node |
 | `mychart.js`, `paint.js` | Your chart: the 280 squares of the strategy chart that fill in with right answers; an empty chart to fill in from memory |
@@ -40,7 +43,7 @@ It is a plain static site. There is no framework and no build tool to install. "
 | `class.js`, `meet.js`, `live.js` | Shared hands, votes and the weekly challenge; evenings together; the table with friends |
 | `ask.js`, `voice.js`, `watch.js` | Questions to Claude, the voice, the told hands |
 | `plan.js`, `guard.js` | Weekly plan and casino visits; session guard and deck countdown |
-| `search.js`, `news.js`, `desk.js` | Search over the whole school; "New in the school" on the home page (new cards on top, and another `ID` for the next version); installing the online school as an app |
+| `search.js`, `news.js`, `desk.js` | Search over the whole school; "New in the school" on the home page (new cards on top, under the version they come with); installing the online school as an app |
 | `app.js` | Pages, navigation, Home, Courses, Library, You |
 
 `content/edges.js` holds house edges that are worked out beforehand, so that pages with many rules open at once.
@@ -48,6 +51,7 @@ It is a plain static site. There is no framework and no build tool to install. "
 ## Rules the school plays by
 
 - The lessons use 6 decks, dealer stands on soft 17, double on any two cards and after a split, no surrender, blackjack pays 3 to 2. The practice tables add surrender. Every calculator and chart can be switched to other rules, also to the European one where the dealer takes the second card last.
+- Nothing is used before it is explained. The first lesson starts with what every card counts. At the table the buttons say what they do until somebody has passed the lesson about them or played 20 rounds.
 - Every figure in a lesson is computed by the engine or named with its source. `tools/validate.js` plays every hand in the texts and stops when a number is wrong. For course 10 `tools/t/other.js` does it.
 - A move that costs less than 3% of the bet is shown as "Close", anything worse is a mistake.
 - Counting is Hi-Lo: rounded down true count, 1 to 8 units, the 18 best known index plays, 4 for surrender, insurance from +3.
@@ -94,7 +98,7 @@ node tools/t/skill.js 150                         # luck or skill: over many rou
 node tools/t/gen.js 400                           # every drill, 400 questions each, against a second calculation
 node tools/t/flow.js site                         # every page and every path through the school (add a part to run it alone)
 node tools/t/more.js                              # the lab, your chart, the sprint, the deck, luck or skill, old progress, two devices (parts in the file)
-node tools/t/extra.js                             # listening, the dealer, the night at home, search, pictures, "Your casino", the table test, sounds, lost clicks, the way to the online school (parts in the file)
+node tools/t/extra.js                             # listening, the dealer, the night at home, search, pictures, "Your casino", the table test, sounds, lost clicks, the rules on one page, the way to the online school (parts in the file)
 node tools/t/evening.js                           # whole evenings at the casino, random and perfect ones
 node tools/t/table.js                             # whole sessions at all tables
 node tools/t/two.js 60 desk                       # two hands at once, the books checked after every click
@@ -107,12 +111,15 @@ node tools/t/sync.js site                         # progress on several devices
 node tools/t/words.js site                        # words in lessons that open their meaning
 node tools/t/split.js site                        # split hands in every place that shows them
 node tools/t/desk.js site                         # installing as an app, with a stand-in for the Claude app
+node tools/t/update.js site                       # the updates in the Mac app, with a stand-in for the app
 node tools/t/monkey.js 45 1 4                     # presses whatever it finds, for 45 seconds, four students at once
 node tools/t/cards.js                             # does a title run over the playing cards on a small card, on six screen sizes?
 node tools/t/covered.js                           # words that something else covers, on every page, on three screen sizes
 node tools/t/bars.js site 1280x800                # every page with scroll bars that take room: nothing may reach past the edge
-xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the engine family of Safari and iPhones (parts: pages, learn, table, watch, ask, night, cert; MONKEY=95,1 … webkit.js site '' 1280x900 monkey presses at random there)
+xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the engine family of Safari and iPhones (parts: pages, learn, table, watch, ask, night, cert; MONKEY=95,1 … webkit.js site '' 1280x900 monkey presses at random there). On a Mac the same command drives the real Safari
 ```
+
+On 25 December 2026 all pages and the most important paths were tried in Safari 27 on macOS 26, on a Mac at GitHub (`safari.yml`).
 
 `tools/all.sh 3 <folder> "name|command" ...` runs several side by side.
 
@@ -120,7 +127,7 @@ xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the en
 
 The school is also a claude.ai artifact, always at the same address. It is private: the owner invites people. Its address is not in this source, because the source is public. To update it, publish every changed file of `site/` under its own path, with one exception: `js/online.js` is empty here and holds the address there, so never put this one online over that one.
 
-A push to GitHub updates the Mac app, not the online school. Both show the same `site/`, so a fix is done when both have it.
+A push to `main` updates everybody's Mac app within minutes, but not the online school. Both show the same `site/`, so a fix is done when both have it.
 
 The page declares these capabilities. They are already set and stay set when files change:
 
@@ -135,7 +142,7 @@ Without them the school still works and keeps progress in the browser. To save o
 
 On 24 December 2026 sharing a hand, saving and the class were tested in the claude.ai viewer as owner, invited friend and view-only visitor (the `artifact-emulator` skill of Claude; it does not know `desktop` and has no voice).
 
-Not tried at all: a real Mac, Safari or iPhone, a real screen reader, real answers from Claude and the real voice, how the table sounds really sound, several real accounts at one live table, in a duel or planning an evening, and installing the page as an app in the real Claude app.
+Not tried at all: an iPhone, a real screen reader, real answers from Claude and the real voice, how the table sounds really sound, several real accounts at one live table, in a duel or planning an evening, and installing the page as an app in the real Claude app.
 
 ## Where the outside facts come from
 
