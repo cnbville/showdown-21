@@ -270,6 +270,7 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 .w-start span{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:#fff;color:#0b0c10;box-shadow:0 24px 60px rgba(0,0,0,.55);transition:transform .35s var(--ease)}.w-start svg{width:56px;height:56px}.w-start:hover span{transform:scale(1.06)}
 .w-start b{font-size:16px;font-weight:700;padding:6px 14px;border-radius:99px;background:rgba(0,0,0,.5)}
 .begun .w-start{display:none}
+.bsign{transition:opacity .4s var(--ease)}.watch-room:not(.begun) .bsign{opacity:0}
 .watch-room:not(.begun) .w-bar{opacity:.45}
 .w-bar{display:flex;gap:10px;align-items:center;transition:opacity .3s}
 .w-bar input{flex:1;min-width:60px;height:32px;margin:0;accent-color:#fff}.w-bar button:disabled{opacity:.35;cursor:default}
@@ -303,7 +304,7 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
   .w-band{grid-template-columns:minmax(0,1fr);gap:12px;min-height:180px}.w-cap{font-size:17px}.w-text{gap:12px}
   .w-side{order:-1;justify-items:start;max-width:none;gap:10px}.w-fig{justify-content:flex-start;gap:26px}.w-fig div{justify-items:start;gap:4px}.w-fig .st-outline{font-size:40px}.w-fig small{text-align:left;font-size:12px;max-width:none}.w-list{justify-content:flex-start;gap:6px}.w-list li{padding:5px 11px;font-size:13px}
   .w-opts{gap:8px}.st .w-opts .st-btn{flex:1 1 auto;min-height:46px;font-size:15px;padding-inline:16px}
-  .w-start span{width:88px;height:88px}.w-start svg{width:44px;height:44px}
+  .w-start{inset:0 0 19%;gap:10px}.w-start span{width:80px;height:80px}.w-start svg{width:40px;height:40px}.w-start b{font-size:15px;line-height:20px;padding:4px 13px;background:rgba(0,0,0,.62)}
   .w-end{gap:13px}.w-end h2{font-size:19px}.w-end ol{grid-template-columns:minmax(0,1fr);gap:9px}.w-end li .st-outline{font-size:36px;width:24px;text-align:center}.w-end li b{font-size:15px;line-height:1.3}.w-end .st-actions .st-btn{flex:1 1 auto}
   .st a.w-link{padding-right:14px}.w-link .fan{--fw:40px;padding:18px 4px 0 18px}.w-link .cr-text{padding:14px 10px}.w-link b{font-size:18px}.w-link small{font-size:13px}
 }

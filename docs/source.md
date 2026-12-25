@@ -72,7 +72,7 @@ It is a plain static site. There is no framework and no build tool to install. "
 - Only on the device, in `localStorage`: `twenty-one-sound` (table sounds), `twenty-one-news` (the row of new things was put away), `twenty-one-online` (the link of the online school, put in on the Class page of an app), the night at home and the session guard.
 - Progress saved by an older version loads without these fields. Two devices are put together square by square (the one with more answers counts), week by week, and card by card.
 
-What friends share is in the documents of the person who wrote it: `posts/<id>` holds hands (`p`), evenings (`m`) and duels (`d`), `votes/<id>` holds votes (`v`), comments (`c`), answers to evenings (`m`) and results of duels (`d`), `weekly/<id>` the challenge. Whatever comes from others is checked field by field and shown as text.
+What friends share is in the documents of the person who wrote it: `posts/<id>` holds hands (`p`), evenings (`m`) and duels (`d`), `votes/<id>` holds votes (`v`), comments (`c`), answers to evenings (`m`) and results of duels (`d`), `weekly/<id>` the challenge. Whatever comes from others is checked field by field and shown as text. All three change through `edit` in `class.js`: an edit is a function that is done again on everything that arrives, until its sign in `e` comes back, so nothing is lost on a slow connection. It has to give the same result every time, so new ids and times are made before it. `friends.js late` tries this.
 
 ## Change a lesson
 
@@ -103,7 +103,7 @@ node tools/t/evening.js                           # whole evenings at the casino
 node tools/t/table.js                             # whole sessions at all tables
 node tools/t/two.js 60 desk                       # two hands at once, the books checked after every click
 node tools/t/felt.js site --only=table            # nothing covers anything at the table, on eleven screen sizes (also: --only=watch)
-node tools/t/friends.js site class                # made-up friends: shared hands, votes, the challenge (also: live, slow, away, meet, duel)
+node tools/t/friends.js site class                # made-up friends: shared hands, votes, the challenge (also: late, live, slow, away, meet, duel)
 node tools/t/ask.js site                          # the coach, with a stand-in for Claude
 node tools/t/watch.js site                        # the told hands, with and without a voice
 node tools/t/plan.js site week                    # weekly plan and casino visits (also: plans, edges, visits, guard, count, awake, light)
@@ -116,6 +116,7 @@ node tools/t/monkey.js 45 1 4                     # presses whatever it finds, f
 node tools/t/cards.js                             # does a title run over the playing cards on a small card, on six screen sizes?
 node tools/t/covered.js                           # words that something else covers, on every page, on three screen sizes
 node tools/t/bars.js site 1280x800                # every page with scroll bars that take room: nothing may reach past the edge
+node tools/t/boxes.js site phone narrow window     # every page: texts that touch each other, are cut off or stand outside their card (also: desk, air, tablet, small)
 xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the engine family of Safari and iPhones (parts: pages, learn, table, watch, ask, night, cert; MONKEY=95,1 … webkit.js site '' 1280x900 monkey presses at random there). On a Mac the same command drives the real Safari
 ```
 
