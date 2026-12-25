@@ -61,6 +61,7 @@ The field `t` is the type.
 - `{"t":"steps","items":[{"title":"...","text":"..."}]}` 2 to 6 steps, only when the order is real
 - `{"t":"callout","tone":"tip|warn|rule|example","title":"...","text":"..."}` warn is shown as "Common mistake", rule as "Remember"
 - `{"t":"cards","cards":["Ah","Kd"],"label":"...","name":"...","total":true,"caption":"..."}` 1 to 8 cards, with their total if you like
+- `{"t":"values"}` what every card counts, in three groups with their cards. The same picture as in the Library and in the rules on one page (`site/js/help.js`)
 - `{"t":"hand","hero":["Ts","6h"],"up":"9d","caption":"..."}` your hand against the dealer's open card, on the felt. With `dealer` (a list) in place of `up` all cards of the dealer are open
 - `{"t":"round","dealer":["9c","7h","4d"],"hero":["Ts","9h"],"result":"push","pays":"0","caption":"..."}` a finished round. `result` is win, lose, push, bust, blackjack or surrender, and the validator checks it. After a split use `hands`: a list of `{"name":"Hand 1","cards":[...],"result":"...","pays":"..."}`. `h17` when the dealer hits soft 17
 - `{"t":"formula","name":"...","expr":"...","lines":["..."]}` a formula with a worked example

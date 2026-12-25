@@ -29,6 +29,7 @@ function block(b, i) {
     case "formula": return `<div class="st-glass formula"><span class="st-label">${esc(b.name)}</span><p class="expr">${md(b.expr)}</p><ol>${b.lines.map(x => `<li>${md(x)}</li>`).join("")}</ol></div>`;
     case "table": return `<figure><div class="st-table"><table><thead><tr>${b.head.map(x => `<th>${md(x)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map(x => `<td>${md(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${cap(b.caption)}</figure>`;
     case "terms": return `<dl class="terms">${b.items.map(x => `<div><dt>${esc(x.term)}</dt><dd>${md(x.def)}</dd></div>`).join("")}</dl>`;
+    case "values": return window.Help.values();
     case "quiz": case "spot": case "widget": return `<section class="mount" data-b="${i}"></section>`;
   }
   return "";

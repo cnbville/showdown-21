@@ -3,7 +3,7 @@
 (function () {
 "use strict";
 const B = window.BJ, V = window.Voice, { $, $$, icon, toast } = window.UI, pg = () => window.Page;
-const PARTS = ".lead, p.body, h2.sub, ul.body > li, .numbered > li, .callout, .formula, figure, .terms > div, section.mount";
+const PARTS = ".lead, p.body, h2.sub, ul.body > li, .numbered > li, .callout, .formula, .values, figure, .terms > div, section.mount";
 
 /* ---------- from the page to words that a voice can say ---------- */
 const text = el => el ? el.textContent.replace(/\s+/g, " ").trim() : "", join = a => a.filter(Boolean).map(s => /[.!?:]$/.test(s) ? s : s + ".").join(" ");
@@ -18,7 +18,7 @@ const speech = s => SIGNS.reduce((t, [a, b]) => t.replace(a, b), s).trim();
 function words(el, blocks) {
   const b = el.matches(".mount") ? blocks[+el.dataset.b] : null, q = b && text($(".q", el));
   if (b) return q && (b.t === "quiz" || b.t === "spot") ? join([b.t === "quiz" ? "A question for you" : "Your decision", b.t === "spot" ? b.title : "", q]) : "";
-  const inner = el.matches(".numbered > li") ? ["h3", "p"] : el.matches(".callout") ? [".st-pill", "h3", "p"] : el.matches(".formula") ? [".st-label", ".expr", "li"] : el.matches("figure") ? [":scope > .note"] : el.matches(".terms > div") ? ["dt", "dd"] : null;
+  const inner = el.matches(".numbered > li") ? ["h3", "p"] : el.matches(".callout") ? [".st-pill", "h3", "p"] : el.matches(".formula") ? [".st-label", ".expr", "li"] : el.matches(".values") ? [".v-text"] : el.matches("figure") ? [":scope > .note"] : el.matches(".terms > div") ? ["dt", "dd"] : null;
   return join(inner ? inner.flatMap(x => $$(x, el).map(text)) : [text(el)]);
 }
 function collect(root, blocks) {
