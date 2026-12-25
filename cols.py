@@ -2,11 +2,11 @@
 import sys, time, os, subprocess
 sys.path.insert(0, 'mac')
 import test as T, build
-PAGES = ['you', 'library-rules', 'play']
+PAGES = ["you", "library-rules", "daily", "lesson-start-goal"]
 SAY = r"""
 window.addEventListener("load", () => setTimeout(() => {
   const tell = s => webkit.messageHandlers.update.postMessage("note " + s), pages = PAGES; let i = 0;
-  const next = () => { const p = pages[i++]; if (!p) return; location.hash = p; setTimeout(() => tell(`at ${p}, window ${innerWidth} x ${innerHeight}, ${window.devicePixelRatio} pixels, ${getComputedStyle(document.querySelector(".st-room > i")).filter}`), 2600); setTimeout(next, 6000); };
+  const next = () => { const p = pages[i++]; if (!p) return; location.hash = p; setTimeout(() => tell(`at ${p}, window ${innerWidth} x ${innerHeight}, ${[...document.querySelectorAll(".st-room > i")].map(x => getComputedStyle(x).filter).join()}`), 2600); setTimeout(next, 6000); };
   next(); window.addEventListener("error", e => tell("ERROR " + e.message));
 }, 900));
 """.replace('PAGES', repr(PAGES))
