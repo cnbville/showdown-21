@@ -1,5 +1,5 @@
 // The school in WebKit, the engine family of Safari, iPhones and the small Mac app: every page opens, a lesson check, a drill,
-// rounds at the table, a told hand, the session guard, and progress that is still there after a restart.
+// questions in a small window, rounds at the table, a told hand, the session guard, and progress that is still there after a restart.
 // xvfb-run -a node webkit.js <site folder> [folder for pictures] [width x height] [part]
 // On Linux it needs the packages webkit2gtk-driver and libwebkit2gtk-4.1-0. That is WebKit for Linux, so it finds engine faults, not faults of a Mac.
 // On a Mac the same command, without xvfb-run, does everything in the real Safari (once before: sudo safaridriver --enable).
@@ -53,6 +53,14 @@ const site = http.createServer((q, r) => { const f = path.join(root, decodeURICo
       ok("a drill runs to its result", await run(() => /Round over/.test(document.querySelector("#drill").textContent)), n);
       await go("you"); const code = await run(() => { document.querySelector("#p-name").value = "Test"; document.querySelector("#p-name").dispatchEvent(new Event("change", { bubbles: true })); return window.Store.exportCode(); }); ok("a progress code is made", /^TOS1\./.test(code), String(code).slice(0, 40)); await wait(200);
       ok("no errors", !(await run(() => window.__errs)).length, await run(() => window.__errs));
+    },
+    // every new question comes onto the screen with its answers, also in a small window (answers.js looks at more of them)
+    async onto() {
+      const look = require("./answers.js"), press = s => run(s => { const b = document.querySelector(s); if (b) b.click(); return !!b; }, s), lost = []; let n = 0; await ask("POST", S + "/window/rect", { width: 1000, height: 720 });
+      for (const [page, where] of [["drill-hard", "#drill"], ["drill-spots", "#drill"], ["lesson-start-goal", "#check"], ["lesson-hard-stiff", "#check"]]) {
+        await open(page); await wait(150); await press("#start-check"); await wait(80);
+        for (let i = 0; i < 4; i++) { if (i || where === "#check") { const r = await run(look, where); n++; if (r.over > 3 || r.tall <= r.room - 12 && r.cut > 24) lost.push([page, r]); } await press(`${where} [data-i]:not(:disabled)`); await wait(80); if (!await press(`${where} [data-next]`)) break; await wait(80); } }
+      ok(`each of ${n} new questions is on the screen with its answers`, n === 14 && !lost.length, lost); await shot("question"); await ask("POST", S + "/window/rect", { width: W, height: H });
     },
     async table() {
       await open("table-solo"); await click('[data-set="sound:true"]'); await wait(150); ok("the table sounds go on", await run(() => window.Sound.on && document.querySelector('[data-set="sound:true"]').getAttribute("aria-pressed") === "true"));

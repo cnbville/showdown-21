@@ -260,6 +260,9 @@ a.courserow:hover{transform:translateY(-4px)}
 .marks i{flex:0 1 22px;min-width:4px;height:6px;border-radius:9px;background:var(--fill-2)}
 .marks .on{background:var(--fg)}.marks .y{background:var(--good)}.marks .n{background:var(--live)}.marks .h{background:var(--gold)}
 .round{max-width:760px;margin-inline:auto;width:100%}
+/* a question that is a little too tall for the screen may lose its heading under the bar, and the empty edge below its answers (UI.onto) */
+.slot>section,.round>section,#drill>section,#dl-ask{scroll-margin:-36px 0 -10px}
+#check>section{scroll-margin:-92px 0 -10px}
 .st-room.narrow .inner{max-width:760px}
 .art{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .roundbar{display:flex;justify-content:space-between;align-items:center;gap:16px}.roundbar .count{flex:none;white-space:nowrap}
@@ -285,8 +288,7 @@ a.courserow:hover{transform:translateY(-4px)}
 .seatstrip span:has(~ .me){text-decoration:line-through}
 
 /* ---------- practice table ---------- */
-.play-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:var(--space-5);align-items:start;scroll-margin-top:84px}
-#drill{scroll-margin-top:84px}
+.play-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:var(--space-5);align-items:start}
 @media (max-width:960px){.play-grid{grid-template-columns:minmax(0,1fr)}}
 .st-now{padding:16px 22px;grid-template-columns:minmax(0,1fr) auto}
 .st-now .st-mark{--s:58px;--accent:var(--felt)}

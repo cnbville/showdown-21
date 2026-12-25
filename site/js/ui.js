@@ -100,6 +100,9 @@ const twice = (b, thing, ask, then) => {
     rest(); armed = thing; since = e.timeStamp; b.textContent = ask; calm = setTimeout(rest, 4000);
   };
 };
+/* ---------- the next question ---------- */
+// it comes onto the screen with its answers. If it is too tall for that, its heading slides under the bar at the top, but nothing of what it asks about (school.css has the measures)
+const onto = root => { root.scrollIntoView({ block: "start" }); const a = $("[data-i]", root), q = a && a.closest("section"); if (q) q.scrollIntoView({ block: "nearest" }); };
 /* ---------- for screen readers ---------- */
 // spoken after a part of the page was redrawn; card signs become words
 const say = text => { const el = $("#say"); el.textContent = ""; setTimeout(() => { el.textContent = String(text).replace(/\*\*/g, "").replace(/(10|[2-9JQKA])([\u2660\u2665\u2666\u2663])\uFE0E?/g, (m, r, s) => P.cardName((r === "10" ? "T" : r) + "shdc"["\u2660\u2665\u2666\u2663".indexOf(s)])); }, 80); };
@@ -158,5 +161,5 @@ function stacks(el) {
   el.append(...[all.slice(0, cut), all.slice(cut)].map(list => { const d = document.createElement("div"); d.className = "stack"; d.append(...list); return d; }));
 }
 
-window.UI = { online, stacks, PICTURE, copy, settle, twice, stayOn, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, totalOf, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
+window.UI = { online, stacks, PICTURE, copy, settle, twice, onto, stayOn, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, totalOf, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
 })();

@@ -2,7 +2,7 @@
    Whoever has done this reads a table fast and notices a wrong payout. */
 (function () {
 "use strict";
-const B = window.BJ, R = window.Round, Bd = window.Board, St = window.Store, { $, $$, esc, plural, capital, say } = window.UI, pages = window.PAGES = window.PAGES || [], pg = () => window.Page;
+const B = window.BJ, R = window.Round, Bd = window.Board, St = window.Store, { $, $$, esc, plural, capital, say, onto } = window.UI, pages = window.PAGES = window.PAGES || [], pg = () => window.Page;
 const ROUNDS = 4, BETS = [10, 20, 20, 30, 40, 50], NTH = ["first", "second", "third", "fourth"], CALL = { lose: 0, push: 1, win: 2, blackjack: 3 }, WORD = { lose: "Lost", push: "Push", win: "Won" }; // the short words are for split hands, which have no room for more on a phone
 let G = null, soft = false; // the shift under way, and whether the dealer hits a soft 17
 
@@ -26,7 +26,7 @@ function intro() {
   const root = $("#drill"); root.innerHTML = `<section class="st-glass st-panel round"><h2>Your shift <small>about 3 minutes</small></h2><ul class="goals big"><li>Three players, ${ROUNDS} rounds. They play first, then it is your turn.</li><li>Take cards for as long as the house rules say so. A dealer never has a choice.</li><li>Then settle, from the last player back to the first: collect, push or pay.</li></ul><div class="choice"><span>The sign on your table</span><div class="st-chips wrap" role="group" aria-label="The sign on your table">${[[false, "Dealer stands on soft 17"], [true, "Dealer hits soft 17"]].map(([v, t]) => `<button type="button" data-soft="${+v}" aria-pressed="${v === soft}">${t}</button>`).join("")}</div></div><div class="st-actions"><button type="button" class="st-btn primary" id="dl-go">Start the shift</button></div></section>`;
   $$("[data-soft]", root).forEach(b => b.onclick = () => { soft = b.dataset.soft === "1"; intro(); $(`[data-soft="${+soft}"]`, root).focus({ preventScroll: true }); }); $("#dl-go").onclick = begin;
 }
-function begin() { G = { n: 0, asked: 0, right: 0, missed: [], house: 0 }; window.Sound.start("dealer"); const root = $("#drill"); root.innerHTML = `<div class="stack"><div id="dl-table"></div><section class="st-glass st-panel round" id="dl-ask"></section></div>`; round(); root.scrollIntoView({ block: "start" }); }
+function begin() { G = { n: 0, asked: 0, right: 0, missed: [], house: 0 }; window.Sound.start("dealer"); const root = $("#drill"); root.innerHTML = `<div class="stack"><div id="dl-table"></div><section class="st-glass st-panel round" id="dl-ask"></section></div>`; round(); }
 
 // nobody sees a result before it is settled
 function draw(fresh) {
@@ -41,7 +41,7 @@ function ask(small, q, opts, right, why, go) {
     if (one) return go(); const ok = i === right; g.asked++; if (ok) g.right++; else g.missed.push(`**${q}** ${why}`); St.answer("shift", ok, ok ? 1 : 0);
     $$("[data-i]", box).forEach((x, k) => { x.disabled = true; x.classList.add(k === right ? "right" : k === i ? "wrong" : "rest"); }); if (ok) { say("Right"); setTimeout(() => { if (G === g && box.isConnected) go(); }, 650); return; }
     $(".after", box).innerHTML = `<div class="feedback"><p><b>Not this time.</b> ${why}</p></div><div class="st-actions"><button type="button" class="st-btn primary" data-next>Go on</button></div>`; const n = $("[data-next]", box); n.onclick = go; n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" });
-  }); $("[data-i]", box).focus({ preventScroll: true }); say(q);
+  }); $("[data-i]", box).focus({ preventScroll: true }); onto($("#drill")); say(q);
 }
 
 function round() {

@@ -129,7 +129,7 @@ function lesson(id) {
   const box = $("#check"), start = () => { box.innerHTML = '<section class="st-glass st-panel"></section>'; window.Lesson.check(box.firstChild, l, (score, right, n, missed) => {
     const r = St.lesson(id, score), pass = score >= 70, still = complete(c) ? [] : c.lessons.filter(x => !St.passed(x.id)), exam = !still.length && !complete(c), gaps = last && still.length, toExam = ["Take the final exam", () => { location.hash = "exam-" + c.id; }];
     window.Drills.result(box, { kicker: pass ? "Lesson passed" : "Not yet", score: `${right}/${n}`, sub: !pass ? "You need 70% to pass" : r.gain ? `+${r.gain} XP` : "Still sharp", list: missed, keep: pass ? l.keep : null, line: pass ? (exam ? `That was the last lesson of **${c.title}**. The final exam is next.` : gaps ? `That is the end of **${c.title}**. Still open: ${andList(still.map(x => `**${x.title}**`))}.` : nx ? `Next up: **${nx.title}**. ${nx.summary}` : "That was the last lesson in the school.") : "Read about these once more, then try the check again. They are also saved under **Review mistakes**.", actions: pass ? [...(exam ? [toExam] : gaps ? [["Open the first one", () => { location.hash = "lesson-" + still[0].id; }], toExam] : nx ? [["Next lesson", () => { location.hash = "lesson-" + nx.id; }]] : []), ["Back to the course", () => { location.hash = "course-" + c.id; }]] : [["Try again", start], ["Back to the top", () => window.scrollTo({ top: 0, behavior: glide() })]] });
-  }); const f = $("[data-i]", box); if (f) f.focus({ preventScroll: true }); box.scrollIntoView({ block: "center" }); };
+  }); const f = $("[data-i]", box); if (f) f.focus({ preventScroll: true }); window.UI.onto(box); };
   $("#start-check").onclick = start; window.Listen.mount(l);
 }
 
@@ -154,7 +154,7 @@ function exam(id) {
     window.Drills.result(root, { kicker: pass ? "Exam passed" : "Not yet", score: `${num(pts)}/${n}`, sub: !pass ? "You need 75% to pass" : r.gain ? `+${r.gain} XP` : "Still sharp", line: pass ? (nx ? `${c.id === "soft-hands-and-pairs" && !window.Test.passed() ? "You know the whole chart now. The table test shows if it works at a table, too. " : ""}Next course: **${nx.title}**. ${nx.tagline}` : "That was the last exam in the school.") : "The questions you missed are waiting under **Review mistakes**. Go through those, then come back.", actions: pass ? [nx ? ["Next course", () => { location.hash = "course-" + nx.id; }] : ["Keep practicing", () => { location.hash = "train"; }], ["Your certificate", () => certificate(c)], ...(c.id === "soft-hands-and-pairs" && !window.Test.passed() ? [["The table test", () => { location.hash = "table-test"; }]] : [])] : [["Review mistakes", () => { retry = c.id; location.hash = "drill-review"; }], ["Try again", run], ["The course in short", () => { location.hash = "short-" + c.id; }]] });
     if (r.first) certificate(c, true);
   });
-  $("#go-exam").onclick = () => { run(); root.scrollIntoView({ block: "start" }); };
+  $("#go-exam").onclick = () => { run(); window.UI.onto(root); };
 }
 function placement() {
   light("#1f4fbf", "#0e6b45");

@@ -1,7 +1,7 @@
 /* Training drills. A drill makes questions; run() plays a round of them and shows the score. */
 (function () {
 "use strict";
-const P = window.BJ, C = window.Coach, { $, $$, esc, md, num, plural, capital, cards, hand, felt, totalOf, icon, say, nameAnswers } = window.UI;
+const P = window.BJ, C = window.Coach, { $, $$, esc, md, num, plural, capital, cards, hand, felt, totalOf, icon, say, nameAnswers, onto } = window.UI;
 const pickFrom = (a, r) => a[Math.floor(r() * a.length)];
 const shuffled = (a, r) => P.shuffle(a.slice(), r);
 const sg = n => n > 0 ? "+" + num(n) : n < 0 ? "\u2212" + num(-n) : "0";
@@ -177,12 +177,12 @@ function round(root, title, items, finish, soFar) {
   const marks = soFar ? soFar.marks : [], inside = root.contains(document.activeElement); let i = marks.length; if (i >= items.length) return finish(marks);
   root.innerHTML = `<div class="stack round"><div class="roundbar"><span class="marks" role="img"></span><span class="count"></span></div><div class="slot"></div></div>`;
   const bar = () => { const m = $(".marks", root); m.innerHTML = items.map((_, k) => `<i class="${k < marks.length ? (marks[k] === 1 ? "y" : marks[k] ? "h" : "n") : k === i ? "on" : ""}"></i>`).join(""); m.setAttribute("aria-label", `Question ${i + 1} of ${items.length}`); $(".count", root).textContent = `${Math.min(i + 1, items.length)} / ${items.length}`; };
-  const step = () => { bar(); const s = $(".slot", root); s.className = "slot"; s.innerHTML = ""; const box = document.createElement("section"); s.append(box); items[i](box, { head: "", nextLabel: i + 1 < items.length ? "Next" : "See your score", done: p => { marks.push(p === true ? 1 : p === false ? 0 : p); if (soFar) soFar.mark(marks[marks.length - 1]); bar(); }, next: () => { i++; if (i < items.length) { step(); first(root); root.scrollIntoView({ block: "start" }); } else finish(marks); } }); };
+  const step = () => { bar(); const s = $(".slot", root); s.className = "slot"; s.innerHTML = ""; const box = document.createElement("section"); s.append(box); items[i](box, { head: "", nextLabel: i + 1 < items.length ? "Next" : "See your score", done: p => { marks.push(p === true ? 1 : p === false ? 0 : p); if (soFar) soFar.mark(marks[marks.length - 1]); bar(); }, next: () => { i++; if (i < items.length) { step(); first(root); onto(root); } else finish(marks); } }); };
   step(); if (inside) first(root);
 }
 const result = (root, o) => {
   root.innerHTML = `<div class="st-moment inline"><div class="st-reveal"><span class="st-kicker">${esc(o.kicker)}</span><span class="st-outline net">${o.score}</span><span class="st-reveal-sub">${esc(o.sub)}</span>${o.line ? `<div class="st-verdict"><span>${md(o.line)}</span></div>` : ""}${o.list && o.list.length ? `<ul class="again">${o.list.map(x => `<li>${md(x)}</li>`).join("")}</ul>` : ""}${o.keep ? `<div class="keeps"><b>Remember</b>${o.keep.map(x => `<p>${md(x)}</p>`).join("")}</div>` : ""}<div class="st-actions">${o.actions.map((a, i) => `<button type="button" class="st-btn ${i ? "glass" : "primary"}" data-a="${i}">${esc(a[0])}</button>`).join("")}</div>${window.Plan.line()}</div></div>`;
-  $$("[data-a]", root).forEach(b => b.onclick = o.actions[+b.dataset.a][1]); $("[data-a]", root).focus({ preventScroll: true }); root.scrollIntoView({ block: "start" });
+  $$("[data-a]", root).forEach(b => b.onclick = e => { o.actions[+b.dataset.a][1](e); if ($("[data-i]", root)) onto(root); }); $("[data-a]", root).focus({ preventScroll: true }); root.scrollIntoView({ block: "start" });
   say([o.kicker, String(o.score).replace("/", " out of "), o.sub, o.line, ...(o.list || []), ...(o.keep ? ["Remember", ...o.keep] : [])].filter(Boolean).join(". "));
 };
 const genItem = (id, r, asked) => (el, o) => { let q, k = 0; do q = make[id](r); while (q.same && asked && asked.has(q.same) && ++k < 30); if (asked) asked.add(q.same); ask(el, id, q, o); }; // asked: what this round had already
@@ -240,12 +240,12 @@ function placement(root, courses, finish) {
     const step = () => {
       const inside = root.contains(document.activeElement);
       root.innerHTML = `<div class="stack round"><div class="roundbar"><span class="marks" role="img" aria-label="Course ${k + 1} of ${courses.length}">${courses.map((_, x) => `<i class="${x < k ? "y" : x === k ? "on" : ""}"></i>`).join("")}</span><span class="count">Question ${asked + 1}</span></div><section></section></div>`;
-      window.Lesson.quiz($("section", root), qs[i], { head: " ", nextLabel: "Next", done: ok => { asked++; if (ok) right++; }, next: () => { i++; if (i - right >= 2) return finish(k, asked); if (right >= 2) { k++; return k < courses.length ? course() : finish(courses.length, asked); } step(); root.scrollIntoView({ block: "start" }); } });
+      window.Lesson.quiz($("section", root), qs[i], { head: " ", nextLabel: "Next", done: ok => { asked++; if (ok) right++; }, next: () => { i++; if (i - right >= 2) return finish(k, asked); if (right >= 2) { k++; return k < courses.length ? course() : finish(courses.length, asked); } step(); onto(root); } });
       if (inside) first(root);
     };
     step();
   };
-  course(); root.scrollIntoView({ block: "start" });
+  course(); onto(root);
 }
 // the same five questions for everyone on a given date
 function daily(root) {

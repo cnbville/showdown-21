@@ -61,6 +61,7 @@ It is a plain static site. There is no framework and no build tool to install. "
 ## Two habits of the code
 
 - Whatever redraws a page without a click of the person (a field that was left, data from friends, a timer) goes through `UI.settle(f)`. It waits until a press that has begun is over. Without it the press is lost, because the button is gone before the finger is up.
+- Whatever draws the next question calls `UI.onto(root)` afterwards. It puts the question under the bar at the top, and moves it up a little further if its answers would be below the edge. `scroll-padding` on `html` already leaves room for the bars, so nothing else needs a `scroll-margin` for them.
 - A second click within 0.4 seconds is swallowed in drills, lesson checks and at the table, so that a double click does not answer the next question. Tests wait 430 ms before a click that must count.
 
 ## What `store.js` keeps for these parts
@@ -118,7 +119,8 @@ node tools/t/covered.js                           # words that something else co
 node tools/t/bars.js site 1280x800                # every page with scroll bars that take room: nothing may reach past the edge
 node tools/t/boxes.js site phone narrow window     # every page: texts that touch each other, are cut off or stand outside their card (also: desk, air, tablet, small)
 node tools/t/boxes.js site phone --press=14        # the same look after every press of a button, on the pages that change while somebody goes on (--seed=2: other cards)
-xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the engine family of Safari and iPhones (parts: pages, learn, table, watch, ask, night, cert; MONKEY=95,1 … webkit.js site '' 1280x900 monkey presses at random there). On a Mac the same command drives the real Safari
+node tools/t/answers.js site                      # question after question: is each new one on the screen with all its answers, on a small phone and in a small window? (--seed=2: other questions)
+xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the engine family of Safari and iPhones (parts: pages, learn, onto, table, watch, ask, night, cert; MONKEY=95,1 … webkit.js site '' 1280x900 monkey presses at random there). On a Mac the same command drives the real Safari
 ```
 
 On 25 December 2026 all pages and the most important paths were tried in Safari 27 on macOS 26, on a Mac at GitHub (`safari.yml`).
