@@ -1,5 +1,5 @@
 /* The parts that came during the night of 25 December: real clicks on a computer and a phone.
-   node tools/t/extra.js [read,listen,mac,dealer,night,pick,search,card,other,paint,news,cert,tonight,casino,best,talk,short,test,sound,press,rules,door,save] [desk|phone] */
+   node tools/t/extra.js [read,listen,mac,dealer,night,pick,search,card,other,paint,news,cert,tonight,casino,best,talk,short,test,sound,press,rules,door,save,stacks] [desk|phone] */
 const { chromium } = require("playwright"), path = require("path"), site = path.join(__dirname, "../../site"), voice = require("../fake-voice.js");
 const want = (process.argv[2] || "").split(",").filter(Boolean), vs = process.argv[3] ? [process.argv[3]] : ["desk", "phone"], V = { desk: { width: 1280, height: 800 }, phone: { width: 390, height: 780 } }; let bad = 0;
 const parts = {}, once = new Set(), wide = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth), odd = t => /undefined|NaN|\bnull\b|\[object/.test(t);
@@ -390,6 +390,15 @@ once.add("save"); parts.save = async (p, ok) => {
     ok(page + " reaches the app", m && name.test(m.name) && m.n > 20000 && m.png === "PNG" && m.keys === "name,data", JSON.stringify(m)); ok(page + " silent until the app answers", await toast() === "", "a message");
   }
   ok("kept", await answer("kept") === "Picture saved", "other"); ok("declined", await answer("declined") === "", "other"); ok("no", await answer("no") === "The picture was not saved", "other");
+};
+
+/* ---------- cards in two stacks side by side, which a Mac draws, in place of CSS columns, which it leaves half empty ---------- */
+parts.stacks = async (p, ok, v) => {
+  for (const page of ["you", "library-tools", "library-counting", "library-rules"]) {
+    await p.goto("about:blank"); await p.goto(p.base + "#" + page); await p.waitForSelector(".you-grid, .toolgrid"); await p.waitForTimeout(200);
+    const r = await p.evaluate(() => { const g = document.querySelector(".you-grid, .toolgrid"), S = [...g.children], box = S.map(x => x.getBoundingClientRect()), cards = S.map(x => [...x.children].filter(c => c.offsetHeight).map(c => c.offsetHeight)); return { all: S.length, stacks: S.filter(x => x.matches(".stack")).length, cards: cards.map(c => c.length), beside: Math.abs(box[0].top - box[1].top) < 1 && box[1].left >= box[0].right, below: box[1].top >= box[0].bottom, off: Math.abs(box[0].height - box[1].height), most: Math.max(...cards.flat()), same: Math.abs(box[0].width - box[1].width) < 1 }; });
+    ok(page, r.all === 2 && r.stacks === 2 && r.same && r.cards.every(n => n > 0), JSON.stringify(r)); ok(page + (v === "desk" ? " side by side, about as long" : " one below the other"), v === "desk" ? r.beside && r.off <= r.most : r.below, JSON.stringify(r)); ok(page + " wide", await wide(p) <= 0, await wide(p));
+  }
 };
 
 (async () => {
