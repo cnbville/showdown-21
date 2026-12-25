@@ -1,0 +1,29 @@
+# The school in the real Safari, on a Mac at GitHub.
+name: Safari
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: What this Mac is
+        run: sw_vers; uname -m; node -v; /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' /Applications/Safari.app/Contents/Info.plist; system_profiler SPDisplaysDataType | grep -i resolution || true
+      - name: Safari
+        run: |
+          sudo safaridriver --enable || true
+          mkdir -p out
+          node tools/t/webkit.js site out/safari 2>&1 | tee out/safari.txt
+          exit ${PIPESTATUS[0]}
+      - name: What it said
+        if: always()
+        run: grep -E '^BAD|PROBLEMS|all good|voices' out/safari.txt | head -40 | while IFS= read -r l; do echo "::notice::$l"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: safari
+          path: out
