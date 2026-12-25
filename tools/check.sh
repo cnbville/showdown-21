@@ -3,7 +3,7 @@
 # Needs Node and Playwright with Chromium. Everything takes about 10 minutes on four cores; --quick takes one, and GitHub runs it on every push.
 # A line that says BAD, and its report in the folder, tell what is wrong.
 cd "$(dirname "$0")/.." || exit 1; QUICK=""; [ "$1" = --quick ] && { QUICK=1; shift; }
-N=${1:-4}; OUT=${2:-out/check}; rm -rf "$OUT"; mkdir -p "$OUT"; bad=0; fail() { echo "BAD  $1"; bad=1; }
+N=${1:-${QUICK:+3}}; N=${N:-4}; OUT=${2:-out/check}; rm -rf "$OUT"; mkdir -p "$OUT"; bad=0; fail() { echo "BAD  $1"; bad=1; }
 
 # the lessons: every hand in them is played, every number compared with the engine, and site/ is what the build step makes of them
 for f in content/[a-z]*.json; do node tools/validate.js --quiet "$f" || fail "$f"; done
