@@ -164,7 +164,7 @@ body:has(.ls-bar) .page-room{padding-bottom:150px}body:has(.ls-bar) #toast{botto
 .felt.saying b{font-size:15px;font-weight:700;color:rgba(255,255,255,.8)}
 /* at a table short messages appear in the middle of the felt, away from the buttons */
 body:has(.bfelt) #toast{bottom:auto;top:38vh}
-body:has(#drill .opts) #toast{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
+body:has(:is(#drill,#check) .opts) #toast{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
 @media (min-width:961px){body:has(.play-grid .bfelt) #toast{right:340px}}
 
 /* ---------- a course in short ---------- */
