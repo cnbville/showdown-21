@@ -139,5 +139,12 @@ async function copy(text, field, done) { try { await navigator.clipboard.writeTe
 
 // pictures to save or to print are drawn in memory: without a graphics chip, or when it is busy, Safari hands back an empty picture otherwise
 const PICTURE = { willReadFrequently: true };
-window.UI = { online, PICTURE, copy, settle, stayOn, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, totalOf, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
+// Cards in two stacks side by side, cut where both come out about as long. Not with CSS columns: Safari and the Mac app leave glass cards in the second column empty
+function stacks(el) {
+  const all = [...el.children], high = all.map(x => x.offsetHeight), sum = high.reduce((a, b) => a + b, 0); let cut = 1, best = Infinity, up = 0;
+  high.slice(0, -1).forEach((h, i) => { up += h; const longer = Math.max(up, sum - up); if (longer < best) { best = longer; cut = i + 1; } });
+  el.append(...[all.slice(0, cut), all.slice(cut)].map(list => { const d = document.createElement("div"); d.className = "stack"; d.append(...list); return d; }));
+}
+
+window.UI = { online, stacks, PICTURE, copy, settle, stayOn, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, totalOf, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
 })();

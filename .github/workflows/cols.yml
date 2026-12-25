@@ -1,0 +1,21 @@
+name: Two columns on a Mac
+
+on:
+  push:
+    branches: ['try/columns']
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: ${{ matrix.on }}
+    runs-on: ${{ matrix.on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-15, macos-26]
+    steps:
+      - uses: actions/checkout@v6
+      - run: sw_vers; npm run build > /dev/null; python3 mac/build.py > /dev/null
+      - run: python3 cols.py
