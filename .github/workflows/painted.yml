@@ -1,25 +1,33 @@
-name: Everything painted on a Mac
+name: Painted
 
+# After every release: a walk through every page of the school in the app on a real Mac. Each text has to be on the screen.
 on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
   push:
-    branches: ['try/painted']
+    branches: ['try/**']
+    paths: [mac/painted.py, tools/pages.js, .github/workflows/painted.yml]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   mac:
-    name: ${{ matrix.on }} ${{ matrix.part }}
-    runs-on: ${{ matrix.on }}
+    name: Part ${{ matrix.part }}
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: macos-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        on: [macos-26, macos-15]
         part: [1/3, 2/3, 3/3]
     steps:
       - uses: actions/checkout@v6
-      - run: sw_vers; system_profiler SPDisplaysDataType; npm run build > /dev/null; python3 mac/build.py > /dev/null; python3 -m pip install -q --break-system-packages pillow numpy
+      - run: python3 mac/build.py && python3 -m pip install -q --break-system-packages pillow numpy
       - run: python3 mac/painted.py ${{ matrix.part }}
-      - if: always()
-        run: for f in out/pictures/*.jpg; do n=$(basename "$f" .jpg); echo "PIC $n"; base64 -i "$f" | tr -d '\n' | fold -w 2000; echo; echo "END $n"; done
+      - name: Pictures, for tools/pictures.py
+        if: always()
+        run: for f in out/pictures/*.jpg; do echo "PICTURE $(basename "$f")"; base64 -i "$f" | tr -d '\n' | fold -w 2000; echo; echo "END"; done
