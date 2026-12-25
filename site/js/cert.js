@@ -22,7 +22,7 @@ function about(id) {
   const L = stages(); return { kicker: "Diploma", mark: "21", color: "#0e6b45", color2: "#a71930", art: ["As", "Kh"], did: `has passed all ${["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][L.length] || L.length} exams of the school`, title: "Blackjack, from zero to counting", list: L.map(c => [c.title, best(c)]), line: `${average(L)}% on average, finished on ${day(Math.max(...L.map(c => St.s.certs[c.id] || 0)))}`, foot: "" };
 }
 function paint(id) {
-  const o = about(id), cv = document.createElement("canvas"), g = cv.getContext("2d"), F = face(), m = 120, ink = paper ? "#0b1016" : "#ffffff", soft = paper ? "#4a525c" : "#b9c1cc", faint = paper ? "#c9cfd6" : "rgba(255,255,255,.3)"; cv.width = W; cv.height = H;
+  const o = about(id), cv = document.createElement("canvas"), g = cv.getContext("2d", window.UI.PICTURE), F = face(), m = 120, ink = paper ? "#0b1016" : "#ffffff", soft = paper ? "#4a525c" : "#b9c1cc", faint = paper ? "#c9cfd6" : "rgba(255,255,255,.3)"; cv.width = W; cv.height = H;
   const font = (w, s) => { g.font = `${w} ${s}px ${F}`; }, wide = (s, w, size) => { font(w, size); return g.measureText(s).width; };
   const text = (s, x, y, size, w, color, at) => { font(w, size); g.fillStyle = color; g.textAlign = at || "left"; g.fillText(s, x, y); }, fit = (s, x, y, size, w, color, max) => { const z = Math.min(size, size * max / wide(s, w, size)); text(s, x, y, z, w, color); return z; };
   g.fillStyle = paper ? "#ffffff" : "#07090c"; g.fillRect(0, 0, W, H); g.textBaseline = "alphabetic";

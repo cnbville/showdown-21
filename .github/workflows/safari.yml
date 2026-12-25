@@ -1,0 +1,26 @@
+name: Safari
+
+# Every page and the most important paths in the real Safari, on a Mac at GitHub. By hand, or with a push to a branch called safari/...
+on:
+  push:
+    branches: ['safari/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - run: sw_vers; /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' /Applications/Safari.app/Contents/Info.plist
+      - run: sudo safaridriver --enable
+      - run: node tools/t/webkit.js site out/safari 1280x900
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: safari
+          path: out/safari
+          retention-days: 7
