@@ -1,0 +1,13 @@
+{
+  "name": "Twenty-One School",
+  "id": "school.twentyone.mac",
+  "address": "school://app/",
+  "repository": "cnbville/showdown-21",
+  "about": "A whole school for blackjack, from the first hand to counting cards. Free, and played for chips that are worth nothing.",
+  "menu": [
+    [["Home", "home", "1"], ["Courses", "courses", "2"], ["Play", "play", "3"], ["Class", "class", "4"], ["Library", "library", "5"], ["You", "you", "6"]],
+    [["Practice Table", "table-solo", "t"], ["Today's Five", "daily", "d"], ["All Drills", "train", "l"], ["Hands to Watch", "watch", ""], ["An Evening at the Casino", "evening", ""]],
+    [["Search the School", "search", "f"], ["Check a Hand", "best-move", "e"], ["Your Casino", "casino", ""], ["Strategy Card", "card", ""]],
+    [["This Week", "plan", ""], ["Notebook", "notebook", ""], ["Casino Visits", "visits", ""], ["Session Guard", "guard", "g"], ["Count Down a Deck", "countdown", "k"]]
+  ]
+}

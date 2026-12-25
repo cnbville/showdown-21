@@ -1,0 +1,11 @@
+{
+  "name": "twenty-one-school",
+  "private": true,
+  "description": "A whole school for blackjack, from the first hand to counting cards",
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "tools/check.sh --quick",
+    "check": "tools/check.sh"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}

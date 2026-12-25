@@ -1,0 +1,152 @@
+# How the school is made
+
+What every folder and file does, the rules the school plays by, how to change a lesson, the tests, and where the facts come from. To get the app, see the [front page](../README.md).
+
+In numbers: 10 courses, 75 lessons, 156 graded situations (60 inside lessons, 96 to practice), 20 drills and a 60-second sprint, exams with certificates and a diploma, a placement test, strategy charts, calculators and a glossary of 152 words. Tables of eight kinds against the dealer, alone or with computer players, a coach who grades every move, a table test without the coach, questions to Claude, 18 told hands with a voice, a weekly plan, a log of casino visits and a session guard. The class shares hands and votes, plays a weekly challenge, a live table and duels, and plans evenings. The look follows the Showtime design system (`site/showtime.css` is its stylesheet, unchanged).
+
+It is a plain static site. There is no framework and no build tool to install. "Twenty-One School" is a working name.
+
+## Folders
+
+| Folder | What is in it |
+| --- | --- |
+| `site/` | The finished site: open `index.html` in a browser, or publish the folder |
+| `content/` | The lessons as JSON, one file per course, plus the glossary, the syllabus and the told hands (`_watch.js`) |
+| `engine/` | The blackjack engine (exact odds, charts, index plays). Copied into `site/js/` |
+| `tools/` | Format description (`SPEC.md`), checks, build step and tests |
+| `mac/` | What makes the Mac app this school: name, menu, icon, font |
+
+## What is where in `site/js/`
+
+| File | What it does |
+| --- | --- |
+| `bj.js` | Exact odds for every hand and set of rules, charts, house edge, counting plays. Always the same as `engine/bj.js` |
+| `ui.js`, `store.js` | Cards, icons, messages, keeping the screen on; progress and notebook, on the device and on claude.ai |
+| `online.js` | The address of the online school. Empty here, see "Online version" |
+| `round.js`, `players.js`, `coach.js` | The rules of a round, the computer players, the grades and reasons for each move |
+| `board.js`, `table.js`, `lobby.js` | The drawn table and the review of a round, the practice tables with their reports and two hands at once, the Play page |
+| `test.js`, `sound.js` | The table test (30 picked hands, 90% to pass); quiet card and chip sounds, off until somebody switches them on |
+| `lesson.js`, `drills.js`, `widgets.js` | Lessons, drills and exams, calculators and charts |
+| `listen.js`, `short.js` | A lesson read aloud; a course "In short", from the field `keep` of every lesson |
+| `lab.js` | The lab: plays thousands of evenings with any way to play and to bet. `create()` is the simulator and also runs in Node |
+| `mychart.js`, `paint.js` | Your chart: the 280 squares of the strategy chart that fill in with right answers; an empty chart to fill in from memory |
+| `sprint.js`, `duel.js` | 60 seconds against the clock; the same hands for a friend |
+| `skill.js` | Luck or skill: splits a result at the table into the odds of the game, mistakes and luck |
+| `deck.js` | Your deck: 52 cards to earn for lessons, rounds, the chart, counting and good habits |
+| `casino.js`, `best.js`, `card.js` | "Your casino": its rules, set once; "Check a hand"; the strategy card as a picture |
+| `cert.js` | Certificates and the diploma as pictures |
+| `evening.js`, `dealer.js`, `night.js`, `tonight.js` | One evening at the casino in ten minutes; a shift as the dealer; a chip keeper for a night at home; "Going to a casino tonight?" |
+| `other.js` | Course 10: Spanish 21, Free Bet, Switch and Double Exposure worked out with an endless shoe, their tools and their drill |
+| `class.js`, `meet.js`, `live.js` | Shared hands, votes and the weekly challenge; evenings together; the table with friends |
+| `ask.js`, `voice.js`, `watch.js` | Questions to Claude, the voice, the told hands |
+| `plan.js`, `guard.js` | Weekly plan and casino visits; session guard and deck countdown |
+| `search.js`, `news.js`, `desk.js` | Search over the whole school; "New in the school" on the home page (new cards on top, and another `ID` for the next version); installing the online school as an app |
+| `app.js` | Pages, navigation, Home, Courses, Library, You |
+
+`content/edges.js` holds house edges that are worked out beforehand, so that pages with many rules open at once.
+
+## Rules the school plays by
+
+- The lessons use 6 decks, dealer stands on soft 17, double on any two cards and after a split, no surrender, blackjack pays 3 to 2. The practice tables add surrender. Every calculator and chart can be switched to other rules, also to the European one where the dealer takes the second card last.
+- Every figure in a lesson is computed by the engine or named with its source. `tools/validate.js` plays every hand in the texts and stops when a number is wrong. For course 10 `tools/t/other.js` does it.
+- A move that costs less than 3% of the bet is shown as "Close", anything worse is a mistake.
+- Counting is Hi-Lo: rounded down true count, 1 to 8 units, the 18 best known index plays, 4 for surrender, insurance from +3.
+- The diploma needs the exams of courses 1 to 9. Course 10 is an extra.
+- The lessons never promise winnings. Limits and help numbers are part of the courses.
+
+## Two habits of the code
+
+- Whatever redraws a page without a click of the person (a field that was left, data from friends, a timer) goes through `UI.settle(f)`. It waits until a press that has begun is over. Without it the press is lost, because the button is gone before the finger is up.
+- A second click within 0.4 seconds is swallowed in drills, lesson checks and at the table, so that a double click does not answer the next question. Tests wait 430 ms before a click that must count.
+
+## What `store.js` keeps for these parts
+
+- `cells`: for each square of the chart, such as `16-10`: asked, right, right in a row, day of the last answer. Filled by drills, the sprint and the tables, but not by moves made with the coach's help or in the last two rounds of a tournament.
+- `table.k, res, odds, cost, bet, sq`: rounds measured, their result, what perfect play brings on average, what the mistakes cost, the bets and their squares, all in bets of the smallest size. `skill`: rounds, bets and cost of mistakes by week, the last 40 weeks.
+- `sprint`: best score, how many, when. `test`: best table test, how many, when it was passed. `cards`: the cards of the deck with the time they were earned. `casino`: name and rules of your casino.
+- Questions that come back: `lesson:number` for questions of a lesson, `word:<term>` for words of the glossary.
+- Only on the device, in `localStorage`: `twenty-one-sound` (table sounds), `twenty-one-news` (the row of new things was put away), `twenty-one-online` (the link of the online school, put in on the Class page of an app), the night at home and the session guard.
+- Progress saved by an older version loads without these fields. Two devices are put together square by square (the one with more answers counts), week by week, and card by card.
+
+What friends share is in the documents of the person who wrote it: `posts/<id>` holds hands (`p`), evenings (`m`) and duels (`d`), `votes/<id>` holds votes (`v`), comments (`c`), answers to evenings (`m`) and results of duels (`d`), `weekly/<id>` the challenge. Whatever comes from others is checked field by field and shown as text.
+
+## Change a lesson
+
+1. Edit `content/<course>.json`. The format is described in `tools/SPEC.md`. Every lesson also has `keep`, its main points for the page "In short".
+2. `node tools/validate.js content/<course>.json` checks it and prints the computed facts.
+3. `node tools/build.js` writes the lessons into `site/`. The told hands are written and checked by the same step (`node tools/build-watch.js -v` prints every step next to the cards).
+
+## Tests
+
+The browser tests need Playwright with Chromium (`npm install`, then `npx playwright install chromium`).
+
+- `npm test` checks every lesson and runs a few quick tests, in about a minute.
+- `npm run check` runs everything, in about ten minutes on four cores. Do this before a push.
+
+Every test also runs alone:
+
+```
+node tools/check-chart.js                         # the chart against the engine, 96 sets of rules
+node tools/sim.js 4 basic                         # millions of simulated rounds against the computed house edge (also: count, styles)
+node tools/t/other.js                             # course 10 against its own calculation
+node tools/t/lab.js                               # the lab against the engine and against slow rounds with the table rules (parts: edge, style, round, speed, odds)
+node tools/t/skill.js 150                         # luck or skill: over many rounds the luck has to come out at nothing
+node tools/t/gen.js 400                           # every drill, 400 questions each, against a second calculation
+node tools/t/flow.js site                         # every page and every path through the school (add a part to run it alone)
+node tools/t/more.js                              # the lab, your chart, the sprint, the deck, luck or skill, old progress, two devices (parts in the file)
+node tools/t/extra.js                             # listening, the dealer, the night at home, search, pictures, "Your casino", the table test, sounds, lost clicks, the way to the online school (parts in the file)
+node tools/t/evening.js                           # whole evenings at the casino, random and perfect ones
+node tools/t/table.js                             # whole sessions at all tables
+node tools/t/two.js 60 desk                       # two hands at once, the books checked after every click
+node tools/t/felt.js site --only=table            # nothing covers anything at the table, on eleven screen sizes (also: --only=watch)
+node tools/t/friends.js site class                # made-up friends: shared hands, votes, the challenge (also: live, slow, away, meet, duel)
+node tools/t/ask.js site                          # the coach, with a stand-in for Claude
+node tools/t/watch.js site                        # the told hands, with and without a voice
+node tools/t/plan.js site week                    # weekly plan and casino visits (also: plans, edges, visits, guard, count, awake, light)
+node tools/t/sync.js site                         # progress on several devices
+node tools/t/words.js site                        # words in lessons that open their meaning
+node tools/t/split.js site                        # split hands in every place that shows them
+node tools/t/desk.js site                         # installing as an app, with a stand-in for the Claude app
+node tools/t/monkey.js 45 1 4                     # presses whatever it finds, for 45 seconds, four students at once
+node tools/t/cards.js                             # does a title run over the playing cards on a small card, on six screen sizes?
+node tools/t/covered.js                           # words that something else covers, on every page, on three screen sizes
+node tools/t/bars.js site 1280x800                # every page with scroll bars that take room: nothing may reach past the edge
+xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the engine family of Safari and iPhones (parts: pages, learn, table, watch, ask, night, cert; MONKEY=95,1 … webkit.js site '' 1280x900 monkey presses at random there)
+```
+
+`tools/all.sh 3 <folder> "name|command" ...` runs several side by side.
+
+## Online version
+
+The school is also a claude.ai artifact, always at the same address. It is private: the owner invites people. Its address is not in this source, because the source is public. To update it, publish every changed file of `site/` under its own path, with one exception: `js/online.js` is empty here and holds the address there, so never put this one online over that one.
+
+A push to GitHub updates the Mac app, not the online school. Both show the same `site/`, so a fix is done when both have it.
+
+The page declares these capabilities. They are already set and stay set when files change:
+
+- `db`: for each of `class`, `posts`, `votes`, `weekly`, `tables` and `live` the two rules `{"path":"X","read":"view","write":"owner"}` and `{"path":"X/{self}","write":"interact"}`. Everybody in the class reads, each person writes only their own document. Progress is at `data/users/<id>/progress` and the notebook at `data/users/<id>/notebook`, which only that student can read.
+- `user` with the scope `profile`: names and pictures in the class.
+- `sample`: questions to Claude. Each person allows it once, and it counts toward their own Claude usage.
+- `tts`: the voice of lessons and told hands. It exists only in Chrome and in the Claude app on a computer; everywhere else the device's own voice or the captions do it.
+- `downloads`: saving the strategy card, certificates and the diploma as pictures.
+- `desktop`: installing the page as an app from the Claude app on a computer.
+
+Without them the school still works and keeps progress in the browser. To save online and to play with the others, a friend has to be invited as an editor. The device that opens a live table deals the cards, and somebody else can take over when it goes silent.
+
+On 24 December 2026 sharing a hand, saving and the class were tested in the claude.ai viewer as owner, invited friend and view-only visitor (the `artifact-emulator` skill of Claude; it does not know `desktop` and has no voice).
+
+Not tried at all: a real Mac, Safari or iPhone, a real screen reader, real answers from Claude and the real voice, how the table sounds really sound, several real accounts at one live table, in a duel or planning an evening, and installing the page as an app in the real Claude app.
+
+## Where the outside facts come from
+
+Everything about odds is computed. These facts are not, and they can change:
+
+- Counting is legal in the US and the UK, casinos may still send counters away, the Uston case, Thorp, Dubner, the 18 index plays: Wikipedia, "Card counting". The year of the Uston decision (1982) and the origin of the four surrender plays are from memory.
+- The people who beat the game: Wikipedia, "Four Horsemen of the Apocalypse (blackjack)", "Al Francesco", "MIT Blackjack Team" and "Don Johnson (gambler)"; the exhibit on Edward Thorp of the UC Irvine Libraries; EverybodyWiki, "Harvey Dubner"; boingboing.net and dmarron.com on "The Man Who Broke Atlantic City".
+- Devices at the table are a crime in Nevada: NRS 465.075. Casino rules in Bavaria: BaySpielBO § 5 and § 9 (gesetze-bayern.de).
+- 6 to 5 tables on the Las Vegas Strip, 69% in 2022: Vegas Advantage, through easy.vegas. Rounds per hour: Kilby, through Wizard of Odds and thegww.com.
+- Two hands at once: casinos ask for a higher minimum on the second box, lasvegasadvisor.com (question of the day, 31 March 2021). Cost and swings are the school's own simulation, 3.6 million rounds.
+- Rules of Spanish 21, Free Bet, Switch and Double Exposure: their pages at wizardofodds.com. The numbers in the lessons are the school's own.
+- Casinos in Europe: rule book of Holland Casino, July 2026 (https://a.storyblok.com/f/339257/x/b87128e9f6/gamerules.pdf); Berlin law on casinos, also about tips (https://berlin.de/sen/inneres/buerger-und-staat/weitere-themen/gluecksspielaufsicht/spielbankengesetz_berlin.pdf); Baden-Baden: age, clothes and prices (https://baden-baden.com/en/sightseeing/casino-baden-baden and a page of schwarzwaldportal.com); Berlin: age and clothes (https://www.visitberlin.de/en/node/15586).
+- German blackjack rules: dewiki.de. Tournament advice and the best seats: lasvegasadvisor.com.
+- Help: US 1-800-697-3738 (ncpgambling.org), UK 0808 8020 133 (gamcare.org.uk), Germany 0800 1 37 27 00, Mon to Thu 10 to 22, Fri to Sun 10 to 18 (evz.de); the German block list OASIS (ghacks.net).

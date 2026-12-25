@@ -1,0 +1,394 @@
+{
+ "courses": [
+  {
+   "id": "blackjack-from-zero",
+   "title": "Blackjack from zero",
+   "level": "Beginner",
+   "tagline": "Never played? Start here.",
+   "about": "Learn the game from the first card: what hands are worth, how a round runs, what you may do and what it pays. Afterwards you can sit down at a table and follow everything.",
+   "lessons": [
+    {
+     "id": "start-goal",
+     "title": "Beat the dealer"
+    },
+    {
+     "id": "start-card-values",
+     "title": "Count your hand"
+    },
+    {
+     "id": "start-soft-hard",
+     "title": "Soft and hard"
+    },
+    {
+     "id": "start-round",
+     "title": "One whole round"
+    },
+    {
+     "id": "start-moves",
+     "title": "Your five moves"
+    },
+    {
+     "id": "start-dealer",
+     "title": "How the dealer plays"
+    },
+    {
+     "id": "start-payouts",
+     "title": "What a hand pays"
+    },
+    {
+     "id": "start-first-hands",
+     "title": "Your first hands"
+    }
+   ]
+  },
+  {
+   "id": "first-casino-visit",
+   "title": "Your first casino visit",
+   "level": "Beginner",
+   "tagline": "Walk in as if you had been there before.",
+   "about": "Know the table, the chips, the hand signals and the manners, read the sign with the rules, and set a budget that keeps the evening fun.",
+   "lessons": [
+    {
+     "id": "casino-table",
+     "title": "Around the table"
+    },
+    {
+     "id": "casino-chips",
+     "title": "Buying in"
+    },
+    {
+     "id": "casino-signals",
+     "title": "Hand signals"
+    },
+    {
+     "id": "casino-sign",
+     "title": "Reading the table sign"
+    },
+    {
+     "id": "casino-manners",
+     "title": "Good manners"
+    },
+    {
+     "id": "casino-budget",
+     "title": "Set your budget"
+    },
+    {
+     "id": "casino-europe",
+     "title": "In a European casino"
+    },
+    {
+     "id": "casino-online",
+     "title": "Casinos on a screen"
+    }
+   ]
+  },
+  {
+   "id": "basic-strategy-hard",
+   "title": "Playing hard hands",
+   "level": "Beginner",
+   "tagline": "The decisions you face most often.",
+   "about": "Learn when to hit, stand, double or give up half while no ace helps you, and why the dealer's open card decides so much.",
+   "lessons": [
+    {
+     "id": "hard-why-strategy",
+     "title": "Why a chart works"
+    },
+    {
+     "id": "hard-dealer-cards",
+     "title": "Weak and strong dealers"
+    },
+    {
+     "id": "hard-stiff",
+     "title": "Stiff hands: 12 to 16"
+    },
+    {
+     "id": "hard-twelve",
+     "title": "The odd 12"
+    },
+    {
+     "id": "hard-seventeen",
+     "title": "17 and up"
+    },
+    {
+     "id": "hard-double",
+     "title": "When to double"
+    },
+    {
+     "id": "hard-surrender",
+     "title": "Giving up half"
+    },
+    {
+     "id": "hard-chart",
+     "title": "The hard chart"
+    }
+   ]
+  },
+  {
+   "id": "soft-hands-and-pairs",
+   "title": "Soft hands and pairs",
+   "level": "Intermediate",
+   "tagline": "Where most players leave money behind.",
+   "about": "Play an ace that can count 1 or 11, know which pairs to split and which never, and finish the whole strategy chart.",
+   "lessons": [
+    {
+     "id": "soft-power",
+     "title": "Why soft hands are strong"
+    },
+    {
+     "id": "soft-small",
+     "title": "Soft 13 to 17"
+    },
+    {
+     "id": "soft-eighteen",
+     "title": "Soft 18"
+    },
+    {
+     "id": "pair-why",
+     "title": "How splitting works"
+    },
+    {
+     "id": "pair-always-never",
+     "title": "Always and never"
+    },
+    {
+     "id": "pair-small",
+     "title": "Small pairs"
+    },
+    {
+     "id": "pair-nines",
+     "title": "Pairs that depend"
+    },
+    {
+     "id": "pair-chart",
+     "title": "The whole chart"
+    }
+   ]
+  },
+  {
+   "id": "rules-and-side-bets",
+   "title": "Rules and side bets",
+   "level": "Intermediate",
+   "tagline": "Pick the table before you pick a seat.",
+   "about": "See what every rule on the sign costs you, why 6 to 5 is the one to avoid, and what insurance and side bets really pay.",
+   "lessons": [
+    {
+     "id": "rules-house-edge",
+     "title": "The house edge"
+    },
+    {
+     "id": "rules-six-five",
+     "title": "3 to 2 or 6 to 5"
+    },
+    {
+     "id": "rules-dealer-seventeen",
+     "title": "Soft 17 and other rules"
+    },
+    {
+     "id": "rules-decks",
+     "title": "How many decks"
+    },
+    {
+     "id": "rules-insurance",
+     "title": "Insurance"
+    },
+    {
+     "id": "rules-side-bets",
+     "title": "Side bets"
+    },
+    {
+     "id": "rules-pick-table",
+     "title": "Pick the best table"
+    }
+   ]
+  },
+  {
+   "id": "odds-made-simple",
+   "title": "Odds made simple",
+   "level": "Intermediate",
+   "tagline": "The numbers behind every choice.",
+   "about": "Work out simple chances at the table, read what a choice is worth on average, and understand luck, betting systems and how long your money lasts.",
+   "lessons": [
+    {
+     "id": "odds-chance",
+     "title": "Chances from 13 ranks"
+    },
+    {
+     "id": "odds-dealer-bust",
+     "title": "When the dealer busts"
+    },
+    {
+     "id": "odds-expected-value",
+     "title": "What a choice is worth"
+    },
+    {
+     "id": "odds-close-calls",
+     "title": "Close calls and costly ones"
+    },
+    {
+     "id": "odds-swings",
+     "title": "Luck and swings"
+    },
+    {
+     "id": "odds-systems",
+     "title": "Why betting systems fail"
+    },
+    {
+     "id": "odds-bankroll",
+     "title": "How long your money lasts"
+    },
+    {
+     "id": "odds-two-hands",
+     "title": "Two hands at once"
+    }
+   ]
+  },
+  {
+   "id": "counting-cards",
+   "title": "Counting cards",
+   "level": "Advanced",
+   "tagline": "Know when the shoe turns your way.",
+   "about": "Learn the Hi-Lo count from the first card to a real table: values, running count, speed, decks left and the true count.",
+   "lessons": [
+    {
+     "id": "count-why",
+     "title": "Why counting works"
+    },
+    {
+     "id": "count-hi-lo",
+     "title": "The Hi-Lo values"
+    },
+    {
+     "id": "count-running",
+     "title": "The running count"
+    },
+    {
+     "id": "count-pairs",
+     "title": "Counting faster"
+    },
+    {
+     "id": "count-decks",
+     "title": "How much is left"
+    },
+    {
+     "id": "count-true",
+     "title": "The true count"
+    },
+    {
+     "id": "count-table",
+     "title": "Counting at a real table"
+    }
+   ]
+  },
+  {
+   "id": "playing-the-count",
+   "title": "Playing the count",
+   "level": "Advanced",
+   "tagline": "Turn the number into decisions.",
+   "about": "Size your bets by the true count, know the plays that change with it, choose the right shoe and understand how rough the ride is.",
+   "lessons": [
+    {
+     "id": "edge-bets",
+     "title": "Bet with the count"
+    },
+    {
+     "id": "edge-insurance",
+     "title": "Insurance with a count"
+    },
+    {
+     "id": "edge-sixteen",
+     "title": "16 against a 10"
+    },
+    {
+     "id": "edge-index-plays",
+     "title": "The eighteen plays that matter"
+    },
+    {
+     "id": "edge-surrender",
+     "title": "Surrender with a count"
+    },
+    {
+     "id": "edge-penetration",
+     "title": "The shoe you play matters"
+    },
+    {
+     "id": "edge-risk",
+     "title": "Risk of ruin"
+    }
+   ]
+  },
+  {
+   "id": "the-complete-player",
+   "title": "The complete player",
+   "level": "Advanced",
+   "tagline": "Everything around the cards.",
+   "about": "Know what casinos may do, answer the myths at the table, find your own leaks, play tournaments and home games, and keep a clear head.",
+   "lessons": [
+    {
+     "id": "pro-law",
+     "title": "What casinos may do"
+    },
+    {
+     "id": "pro-history",
+     "title": "The people who beat the game"
+    },
+    {
+     "id": "pro-myths",
+     "title": "Myths at the table"
+    },
+    {
+     "id": "pro-mistakes",
+     "title": "Find your leaks"
+    },
+    {
+     "id": "pro-tournaments",
+     "title": "Blackjack tournaments"
+    },
+    {
+     "id": "pro-home-game",
+     "title": "Blackjack at home"
+    },
+    {
+     "id": "pro-head",
+     "title": "A clear head"
+    },
+    {
+     "id": "pro-routine",
+     "title": "Your practice routine"
+    }
+   ]
+  },
+  {
+   "id": "other-games",
+   "title": "Other games of 21",
+   "level": "Extra",
+   "tagline": "Every gift has a price.",
+   "about": "Spanish 21, Free Bet, Switch and Double Exposure: what they give you, how they take it back, and which plays change. And which of them is worth an evening.",
+   "lessons": [
+    {
+     "id": "other-gifts",
+     "title": "Every gift has a price"
+    },
+    {
+     "id": "other-spanish",
+     "title": "Spanish 21"
+    },
+    {
+     "id": "other-free-bet",
+     "title": "Free Bet Blackjack"
+    },
+    {
+     "id": "other-switch",
+     "title": "Blackjack Switch"
+    },
+    {
+     "id": "other-double-exposure",
+     "title": "Double Exposure"
+    },
+    {
+     "id": "other-tonight",
+     "title": "Which game tonight?"
+    }
+   ]
+  }
+ ]
+}

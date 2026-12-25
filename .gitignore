@@ -1,0 +1,12 @@
+# what the build steps and the tests leave behind
+node_modules/
+__pycache__/
+/M/
+/build/
+/dist/
+/out/
+/work/
+*.dmg
+*.app/
+*.zip
+.DS_Store
