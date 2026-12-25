@@ -102,13 +102,13 @@ node tools/t/extra.js                             # listening, the dealer, the n
 node tools/t/evening.js                           # whole evenings at the casino, random and perfect ones
 node tools/t/table.js                             # whole sessions at all tables
 node tools/t/two.js 60 desk                       # two hands at once, the books checked after every click
-node tools/t/felt.js site --only=table            # nothing covers anything at the table, on eleven screen sizes (also: --only=watch)
+node tools/t/felt.js site --only=table            # nothing covers anything at the table, on eleven screen sizes (also: --only=dealer, --only=watch)
 node tools/t/friends.js site class                # made-up friends: shared hands, votes, the challenge (also: late, live, slow, away, meet, duel)
 node tools/t/ask.js site                          # the coach, with a stand-in for Claude
 node tools/t/watch.js site                        # the told hands, with and without a voice
 node tools/t/plan.js site week                    # weekly plan and casino visits (also: plans, edges, visits, guard, count, awake, light)
 node tools/t/sync.js site                         # progress on several devices
-node tools/t/words.js site                        # words in lessons that open their meaning
+node tools/t/words.js site                        # words in lessons that open their meaning, and no full stop alone on the next line
 node tools/t/split.js site                        # split hands in every place that shows them
 node tools/t/desk.js site                         # installing as an app, with a stand-in for the Claude app
 node tools/t/update.js site                       # the updates in the Mac app, with a stand-in for the app
@@ -117,6 +117,7 @@ node tools/t/cards.js                             # does a title run over the pl
 node tools/t/covered.js                           # words that something else covers, on every page, on three screen sizes
 node tools/t/bars.js site 1280x800                # every page with scroll bars that take room: nothing may reach past the edge
 node tools/t/boxes.js site phone narrow window     # every page: texts that touch each other, are cut off or stand outside their card (also: desk, air, tablet, small)
+node tools/t/boxes.js site phone --press=14        # the same look after every press of a button, on the pages that change while somebody goes on (--seed=2: other cards)
 xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the engine family of Safari and iPhones (parts: pages, learn, table, watch, ask, night, cert; MONKEY=95,1 … webkit.js site '' 1280x900 monkey presses at random there). On a Mac the same command drives the real Safari
 ```
 

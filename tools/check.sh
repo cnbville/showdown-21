@@ -20,7 +20,7 @@ else
   jobs=("friends-duel|node tools/t/friends.js site duel" "friends-live|node tools/t/friends.js site live" "friends-class|node tools/t/friends.js site class" "friends-late|node tools/t/friends.js site late" "friends-away|node tools/t/friends.js site away" "friends-meet|node tools/t/friends.js site meet" "friends-slow|node tools/t/friends.js site slow"
     "tables|node tools/t/table.js 12" "two|node tools/t/two.js 40 desk" "two-phone|node tools/t/two.js 20 phone" "evening|node tools/t/evening.js" "felt|node tools/t/felt.js site" "split|node tools/t/split.js site"
     "flow|node tools/t/flow.js site" "update|node tools/t/update.js site" "more|node tools/t/more.js" "extra|node tools/t/extra.js" "plan|node tools/t/plan.js site" "ask|node tools/t/ask.js site" "watch|node tools/t/watch.js site" "sync|node tools/t/sync.js site" "words|node tools/t/words.js site" "desk|node tools/t/desk.js site"
-    "bars|node tools/t/bars.js site 1280x800" "boxes|node tools/t/boxes.js site phone narrow window" "cards|node tools/t/cards.js" "covered|node tools/t/covered.js" "monkey|node tools/t/monkey.js 60 1 2"
+    "bars|node tools/t/bars.js site 1280x800" "boxes|node tools/t/boxes.js site phone narrow window" "press|node tools/t/boxes.js site phone narrow window --press=14" "cards|node tools/t/cards.js" "covered|node tools/t/covered.js" "monkey|node tools/t/monkey.js 60 1 2"
     "chart|node tools/check-chart.js" "other|node tools/t/other.js" "lab|node tools/t/lab.js" "skill|node tools/t/skill.js 100" "gen|node tools/t/gen.js 200")
 fi
 T=600 tools/all.sh "$N" "$OUT" "${jobs[@]}" > "$OUT/all.txt"
