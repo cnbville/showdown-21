@@ -11,6 +11,7 @@ cmp engine/bj.js site/js/bj.js || fail "site/js/bj.js is not the engine"
 made() { cat site/index.html site/content/*.js | cksum; }; before=$(made); node tools/build.js > "$OUT/build.txt" 2>&1 || fail "the build step, see $OUT/build.txt"
 [ "$before" = "$(made)" ] || fail "site/ was older than content/: run node tools/build.js and commit the result"
 grep -nE '[;{ ](columns|column-count|column-width):' site/*.css && fail "CSS columns: a Mac leaves glass cards in the second one empty. UI.stacks puts them into two stacks"
+grep -nE '[^-]filter:[^;}]*blur\(([3-9][0-9]|[1-9][0-9]{2})px' $(ls site/*.css | grep -v showtime) && fail "a large blur: on a Mac it ends in a hard edge. Paint a gradient, as school.css does for the lights of a room"
 [ -z "$(node -p 'globalThis.window = {}; require("./site/js/online.js"); window.ONLINE')" ] || fail "site/js/online.js holds an address, and this place is public"
 
 if [ -n "$QUICK" ]; then

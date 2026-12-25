@@ -15,7 +15,7 @@ It is a plain static site. There is no framework and no build tool to install. "
 | `engine/` | The blackjack engine (exact odds, charts, index plays). Copied into `site/js/` |
 | `tools/` | Format description (`SPEC.md`), checks, build step and tests |
 | `mac/` | The Mac app that updates itself, see [mac/README.md](../mac/README.md) |
-| `.github/workflows/` | What GitHub does with a push: `release.yml` tests, builds and releases, `arrives.yml` looks after every release whether an installed app takes it, `macs.yml` tries the app on four kinds of Mac, `safari.yml` opens every page in the real Safari |
+| `.github/workflows/` | What GitHub does with a push: `release.yml` tests, builds and releases, `arrives.yml` looks after every release whether an installed app takes it, `painted.yml` walks through every page on a Mac after every release and looks whether each text is on the screen, `macs.yml` tries the app on four kinds of Mac, `safari.yml` opens every page in the real Safari |
 
 ## What is where in `site/js/`
 
@@ -120,6 +120,13 @@ xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the en
 ```
 
 On 25 December 2026 all pages and the most important paths were tried in Safari 27 on macOS 26, on a Mac at GitHub (`safari.yml`).
+
+All these tests ask the page. They do not see what only a real Mac draws wrong. `mac/painted.py` looks at the screen of a Mac instead. Two rules come from what was found there:
+
+- No CSS columns around glass cards, because the second column stays empty. `UI.stacks` makes two plain stacks.
+- No large blur. It ends in a hard edge. The soft lights of a room are painted instead (`.st-room > i` in `site/school.css`).
+
+A new page goes into `tools/pages.js`. The tests that open every page take the list from there.
 
 `tools/all.sh 3 <folder> "name|command" ...` runs several side by side.
 
