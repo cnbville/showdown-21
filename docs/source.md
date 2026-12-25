@@ -15,7 +15,7 @@ It is a plain static site. There is no framework and no build tool to install. "
 | `engine/` | The blackjack engine (exact odds, charts, index plays). Copied into `site/js/` |
 | `tools/` | Format description (`SPEC.md`), checks, build step and tests |
 | `mac/` | The Mac app that updates itself, see [mac/README.md](../mac/README.md) |
-| `.github/workflows/` | What GitHub does with a push: `release.yml` tests, builds and releases, `macs.yml` tries the app on four kinds of Mac, `safari.yml` opens every page in the real Safari |
+| `.github/workflows/` | What GitHub does with a push: `release.yml` tests, builds and releases, `arrives.yml` looks after every release whether an installed app takes it, `macs.yml` tries the app on four kinds of Mac, `safari.yml` opens every page in the real Safari |
 
 ## What is where in `site/js/`
 

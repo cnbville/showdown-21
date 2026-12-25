@@ -2,7 +2,7 @@
 
 The app is a window with the Mac's own web engine around `site/`, and an updater. It works without internet. The only thing it asks for on the network is whether there is a newer release here on GitHub, and it sends nothing about the person who uses it.
 
-This app is made the same way as the one of the [poker school](https://github.com/cnbville/showdown-poker). `main.m`, `build.py`, the two workflows and `site/js/update.js` are the same files, so a change to one of them belongs in every school.
+This app is made the same way as the one of the [poker school](https://github.com/cnbville/showdown-poker). `main.m`, `build.py`, `test.py`, `arrive.py`, their workflows and `site/js/update.js` are the same files, so a change to one of them belongs in every school.
 
 | File | What it is |
 | --- | --- |
@@ -10,6 +10,7 @@ This app is made the same way as the one of the [poker school](https://github.co
 | `main.m` | The app |
 | `build.py` | Builds the app, the .dmg, the .zip, `school.pack` and `update.json` |
 | `test.py` | Tries the finished app on a real Mac, with a small server in the place of GitHub |
+| `arrive.py` | Installs the release before the newest one and looks whether it takes the newest by itself, straight from GitHub. Only for GitHub's Macs |
 | `icon.html`, `icon.js`, `icon.png` | The icon. `node mac/icon.js` draws the page as the picture |
 | `DS_Store`, `dsstore.py` | How the window of the disk image looks |
 | `fonts/` | Archivo, so that the school looks right without internet. SIL Open Font License, see `fonts/OFL.txt` |
@@ -51,4 +52,4 @@ The app calls `Update.show({ version, date, ready, busy, looked, failed, skipped
 
 `python3 mac/build.py && python3 mac/test.py` builds and tries everything on your own Mac (it needs Apple's command line tools). The test uses a copy with an id of its own and leaves your progress alone.
 
-`.github/workflows/macs.yml` does the same on four kinds of Mac, older and Intel ones too, whenever something in this folder changes.
+`.github/workflows/macs.yml` does the same on four kinds of Mac, older and Intel ones too, whenever something in this folder changes. `.github/workflows/arrives.yml` runs `arrive.py` after every release.
