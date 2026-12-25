@@ -1,8 +1,8 @@
-name: Two columns on a Mac
+name: Soft lights on a Mac
 
 on:
   push:
-    branches: ['try/columns']
+    branches: ['try/lights']
 
 permissions:
   contents: read
