@@ -74,7 +74,7 @@ function close() {
 // for every lesson page: the button is there as soon as there is a voice, and only then
 function mount(l) {
   off(); const view = pg().view, head = $(".lesson-head", view), root = $(".blocks", view), put = () => {
-    if (!head.isConnected) return; const old = $("#listen", head); if (!V.kind) { close(); if (old) old.remove(); return; } if (L) draw(); if (old) return;
+    if (!head.isConnected) return; const old = $("#listen", head); if (!V.kind) { if (L) { close(); toast("No voice here any more, so the reading stops"); } if (old) old.remove(); return; } if (L) draw(); if (old) return;
     const b = document.createElement("button"), n = collect(root, l.blocks).reduce((a, x) => a + x.text.split(" ").length, 0); b.type = "button"; b.id = "listen"; b.className = "st-btn glass small ls-go"; b.innerHTML = `${icon("sound")}Listen <small>${Math.max(1, Math.round(n / 150))} min</small>`; b.onclick = () => start(l, root); head.append(b);
   }; off = V.watch(put); put();
 }

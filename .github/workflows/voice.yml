@@ -1,0 +1,24 @@
+name: The voice on a Mac
+
+on:
+  push:
+    branches: ['try/voice']
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: ${{ matrix.on }}
+    runs-on: ${{ matrix.on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-15, macos-26, macos-26-intel]
+    steps:
+      - uses: actions/checkout@v6
+      - run: sw_vers; npm run build
+      - run: python3 mac/build.py > /dev/null
+      - run: python3 voice.py
+      - run: sudo safaridriver --enable
+      - run: node tools/t/webkit.js site out/safari 1280x900 voice

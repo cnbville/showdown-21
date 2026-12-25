@@ -8,6 +8,7 @@ let kind = "", t = null, want = saved.off !== true, rate = RATES.includes(saved.
 let drawn = false, on = false, where = null; // drawn: claude.ai shows its own sound button (Safari, Firefox, phone apps), and on says what it stands at. It starts off at every load
 let cur = null, runs = 0, local = null, silent = false; const tell = new Set();
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ off: !want, rate })); } catch (e) {} }, changed = () => tell.forEach(f => f());
+const MUTE = "The voice did not come through. The captions go on without it.";
 const sounds = () => !!kind && (drawn ? on : want), S = window.speechSynthesis;
 
 /* A reading: lines, the line it is at, and what the page wants to know: o.line(n) a line begins, o.end() all are done,
@@ -38,7 +39,7 @@ function claudeSays(R) {
   });
 }
 function lost(R, why) {
-  if (why === "not_granted") { kind = ""; changed(); } else if (R.o.quiet) R.o.quiet(why === "rate_limited" ? "The voice needs a break. The captions go on without it." : why === "busy" ? "The microphone is in use, so the captions go on alone." : why === "no_gesture" ? "" : "The voice did not come through. The captions go on without it.");
+  if (why === "not_granted") { kind = ""; changed(); } else if (R.o.quiet) R.o.quiet(why === "rate_limited" ? "The voice needs a break. The captions go on without it." : why === "busy" ? "The microphone is in use, so the captions go on alone." : why === "no_gesture" ? "" : MUTE);
   const held = R.held; if (!R.gone) t.stop().catch(() => {}); R.gone = true; R.call = -1; if (held) R.mute = true; else captions(R);
 }
 function setUp(v) {
@@ -54,13 +55,15 @@ function slot(el) { where = el; const can = t && t.soundButton; if (el) el.hidde
 const ODD = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Hysterical|Jester|Junior|Kathy|Organ|Pipe Organ|Princess|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/, GOOD = /^(Ava|Zoe|Evan|Nathan|Joelle|Noelle|Allison|Samantha|Susan|Tom|Alex|Daniel|Serena|Kate|Jamie|Karen|Moira|Tessa|Google US|Google UK|Microsoft (Aria|Jenny|Guy|Zira|Mark))/;
 function pick() {
   if (window.claude || !S || !window.SpeechSynthesisUtterance || silent) return; const rank = v => (/premium/i.test(v.name) ? 40 : /enhanced|natural/i.test(v.name) ? 30 : 0) + (GOOD.test(v.name) ? 20 : 0) + (v.localService ? 4 : 0) + (/US$/i.test(v.lang) ? 2 : /GB$/i.test(v.lang) ? 1 : 0) - (ODD.test(v.name) ? 90 : 0);
-  local = S.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)).sort((a, b) => rank(b) - rank(a))[0] || null; const k = local ? "browser" : ""; if (k !== kind) { kind = k; changed(); }
+  // a Mac loads its list anew now and then, and for a moment it has none at all. The voice that was found is still there
+  const all = S.getVoices(); if (!all.length && local) return;
+  local = all.filter(v => /^en([-_]|$)/i.test(v.lang)).sort((a, b) => rank(b) - rank(a))[0] || null; const k = local ? "browser" : ""; if (k !== kind) { kind = k; changed(); }
 }
 function browserSays(R) {
-  if (cur !== R || R.held) return; R.how = "browser"; const u = R.u = new window.SpeechSynthesisUtterance(R.lines[R.i]), mine = () => cur === R && R.u === u; u.voice = local; u.lang = local.lang; u.rate = rate;
-  // some computers list voices and then stay silent
-  const gone = () => { clearTimeout(R.guard); if (!mine()) return; R.u = null; S.cancel(); if (!R.heard) { silent = true; kind = ""; changed(); } if (R.o.quiet && R.heard) R.o.quiet("The voice did not come through. The captions go on without it."); captions(R); };
-  R.guard = setTimeout(gone, 4000); u.onstart = u.onboundary = () => { clearTimeout(R.guard); R.heard = true; }; u.onerror = gone;
+  if (cur !== R || R.held) return; R.how = "browser"; if (!local) { if (R.o.quiet) R.o.quiet(MUTE); return captions(R); } const u = R.u = new window.SpeechSynthesisUtterance(R.lines[R.i]), mine = () => cur === R && R.u === u; u.voice = local; u.lang = local.lang; u.rate = rate;
+  // some computers list voices and then stay silent. The first sound gets more time, because a big voice has to be loaded first
+  const gone = () => { clearTimeout(R.guard); if (!mine()) return; R.u = null; S.cancel(); if (!R.heard) { silent = true; kind = ""; changed(); } if (R.o.quiet && R.heard) R.o.quiet(MUTE); captions(R); };
+  R.guard = setTimeout(gone, R.heard ? 4000 : 8000); u.onstart = u.onboundary = () => { clearTimeout(R.guard); R.heard = true; }; u.onerror = gone;
   u.onend = () => { clearTimeout(R.guard); if (!mine()) return; R.u = null; if (++R.i >= R.lines.length) return finish(R); show(R); if (cur === R) R.timer = setTimeout(() => browserSays(R), 320); }; S.speak(u);
 }
 
