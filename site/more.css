@@ -219,3 +219,6 @@ section.stack:empty{display:none}
   .values{grid-template-columns:1fr;gap:8px}.values li{grid-template-columns:112px minmax(0,1fr);align-items:center;padding:10px 14px}
   .rules .terms div{grid-template-columns:1fr}
 }
+
+/* a scroll bar that is always there (a Mac with a mouse, Windows) stays inside the round corners of a window */
+dialog.ask.sheet,.ask-log,.log{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
