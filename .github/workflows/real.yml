@@ -1,0 +1,22 @@
+name: From one release to the next
+
+# Installs an older release from its disk image, the way a person does, and lets it find the newest one on GitHub.
+on:
+  push:
+    branches: ['try/real']
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - run: |
+          sw_vers; curl -sSL --fail -o old.dmg "https://github.com/cnbville/showdown-21/releases/download/v1.2.0/Twenty-One-School.dmg"; ls -l old.dmg
+          curl -sSL https://github.com/cnbville/showdown-21/releases/latest/download/update.json; echo
+          mkdir -p /tmp/m; hdiutil attach -readonly -nobrowse -quiet -mountpoint /tmp/m old.dmg; ls -la /tmp/m; ditto "/tmp/m/Twenty-One School.app" "/Applications/Twenty-One School.app"; hdiutil detach -quiet /tmp/m
+          open -n --stderr /tmp/first.txt "/Applications/Twenty-One School.app"; sleep 25; echo "--- first start"; cat /tmp/first.txt
+          osascript -e 'quit app "Twenty-One School"' || pkill -TERM -f "Twenty-One School.app/Contents/MacOS"; sleep 3
+          ls -la "$HOME/Library/Application Support/school.twentyone.mac/"
+          open -n --stderr /tmp/second.txt "/Applications/Twenty-One School.app"; sleep 15; echo "--- second start"; cat /tmp/second.txt; screencapture -x real.png; sips -s format jpeg -s formatOptions 70 -Z 1500 real.png --out real.jpg > /dev/null; echo "PIC real"; base64 -i real.jpg | fold -w 2000; echo "END real"
