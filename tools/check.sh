@@ -13,7 +13,7 @@ made() { cat site/index.html site/content/*.js | cksum; }; before=$(made); node 
 [ -z "$(node -p 'globalThis.window = {}; require("./site/js/online.js"); window.ONLINE')" ] || fail "site/js/online.js holds an address, and this place is public"
 
 if [ -n "$QUICK" ]; then
-  jobs=("flow|node tools/t/flow.js site" "tables|node tools/t/table.js 4" "friends|node tools/t/friends.js site class" "extra|node tools/t/extra.js door,save,card,search,rules,news" "update|node tools/t/update.js site" "watch|node tools/t/watch.js site" "cards|node tools/t/cards.js" "words|node tools/t/words.js site" "ask|node tools/t/ask.js site" "split|node tools/t/split.js site")
+  jobs=("flow|node tools/t/flow.js site" "tables|node tools/t/table.js 4" "friends|node tools/t/friends.js site class" "extra|node tools/t/extra.js door,save,card,search,rules,news,mac" "update|node tools/t/update.js site" "watch|node tools/t/watch.js site" "cards|node tools/t/cards.js" "words|node tools/t/words.js site" "ask|node tools/t/ask.js site" "split|node tools/t/split.js site")
 else
   jobs=("friends-duel|node tools/t/friends.js site duel" "friends-live|node tools/t/friends.js site live" "friends-class|node tools/t/friends.js site class" "friends-away|node tools/t/friends.js site away" "friends-meet|node tools/t/friends.js site meet" "friends-slow|node tools/t/friends.js site slow"
     "tables|node tools/t/table.js 12" "two|node tools/t/two.js 40 desk" "two-phone|node tools/t/two.js 20 phone" "evening|node tools/t/evening.js" "felt|node tools/t/felt.js site" "split|node tools/t/split.js site"
