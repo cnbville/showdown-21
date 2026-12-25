@@ -96,7 +96,7 @@ html.mac .lesson-side{top:calc(86px + var(--strip))}
 :root[data-theme="light"] :is(.st-room,.st-hero,.st-moment,.daily){--good:#30d158;--gold:#ffd60a;--live:#ff375f}
 :root[data-theme="light"] .st-hero + .st-wrap{padding-top:28px}
 :root[data-theme="light"] .st-hero{--ground:#07080b;--fg:#f4f5f7;--fg2:#b1b6c0;--fg3:#8d929c;--on-fg:#08090c;--fill-1:rgba(255,255,255,.06);--fill-2:rgba(255,255,255,.14);--fill-3:rgba(255,255,255,.22);--glass:rgba(255,255,255,.075);--edge:rgba(255,255,255,.14);--hair:rgba(255,255,255,.10)}
-.hero-fan{position:absolute;right:max(3vw, calc(50vw - 580px));top:50%;translate:0 -54%;rotate:7deg;--fw:calc(clamp(187px, 26vw, 360px) / var(--wide));z-index:0}
+.hero-fan{position:absolute;right:max(calc(3vw + 22px), calc(50vw - 580px));top:50%;translate:0 -54%;rotate:7deg;--fw:calc(clamp(187px, 26vw, 360px) / var(--wide));z-index:0}
 .hero-fan .pc{box-shadow:0 40px 80px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.08)}
 .st-hero > .st-outline{right:auto;left:40%;top:4%}
 @media (max-width:1000px){.hero-fan{--fw:calc(24vw / var(--wide));top:40%}.st-hero h1{font-size:clamp(44px, 6.8vw, 68px)}}

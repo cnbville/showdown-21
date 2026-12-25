@@ -352,6 +352,7 @@ parts.rules = async (p, ok, v) => {
   await p.evaluate(() => { window.Page.C[0].lessons.slice(0, 2).forEach(l => window.Store.lesson(l.id, 100)); location.hash = "lesson-start-soft-hard"; }); await p.waitForFunction(() => window.Page.shown === "lesson-start-soft-hard"); await p.click("[data-help]"); ok("goes on where somebody is", /Go on with Soft and hard/.test(await p.innerText(D + " .st-btn.primary")), await p.innerText(D + " .st-btn.primary")); await p.click(D + " .st-btn.primary"); await p.waitForSelector(D, { state: "detached" });
   // a course for people who can play has no such button, a drill of the first courses and today's five have one
   for (const [h, n] of [["lesson-count-why", 0], ["drill-totals", 1], ["daily", 1]]) { await p.evaluate(h => { location.hash = h; }, h); await p.waitForFunction(h => window.Page.shown === h, h); ok(h, await p.locator("#view [data-help]").count() === n, await p.locator("#view [data-help]").count()); ok(h + " wide", await wide(p) <= 0, await wide(p)); }
+  ok("today's five says where somebody new is", /Best after course 1\. You are at lesson 3: Soft and hard\./.test(await p.innerText("#view .page-head")), await p.innerText("#view .page-head"));
   // from the coach: the coach makes room
   await p.click("[data-ask]:visible"); await p.waitForSelector("dialog.ask [data-help]"); await p.click("dialog.ask [data-help]"); await p.waitForSelector(D); ok("one at a time", await p.locator("dialog[open]").count() === 1, await p.locator("dialog[open]").count()); await p.keyboard.press("Escape");
   // the page

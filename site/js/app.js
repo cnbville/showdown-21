@@ -181,7 +181,10 @@ function drill(id, courseId) {
   const l = byId[d.from]; view.innerHTML = room(`<div class="crumbs">${top}${l && l.course.level === "Beginner" ? window.Help.button() : ""}</div><header class="page-head slim"><h1>${esc(d.title)}</h1><p>${c ? esc("From the course " + c.title) : esc(d.sub)}</p></header>${id === "spots" ? `<div class="st-chips" role="group" aria-label="Course">${[["", "All courses"], ...C.filter(x => (x.spots || []).length).map(x => [x.id, x.title])].map(([v, t]) => `<button type="button" data-c="${v}" aria-pressed="${v === (courseId || "")}">${esc(t)}</button>`).join("")}</div>` : ""}<div id="drill"></div>`, "page-room narrow");
   $$("[data-c]", view).forEach(b => b.onclick = () => { location.hash = b.dataset.c ? "decisions-" + b.dataset.c : "drill-spots"; }); chosen(); window.Drills.run($("#drill"), id, { course: courseId, exam: id === "review" ? retry : "", reach: reached() });
 }
-function daily() { light("#a71930", "#1f4fbf"); view.innerHTML = room(`<div class="crumbs">${back("home", "Home")}${window.Help.button()}</div><header class="page-head slim"><h1>Today's five</h1><p>${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p></header><div id="drill"></div>`, "page-room narrow"); window.Drills.daily($("#drill")); }
+function daily() {
+  // the same five for all friends, so they cannot be made easier for somebody who has just begun
+  const l = C[0].lessons.find(x => !knows(x.id)); light("#a71930", "#1f4fbf"); view.innerHTML = room(`<div class="crumbs">${back("home", "Home")}${window.Help.button()}</div><header class="page-head slim"><h1>Today's five</h1><p>${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p>${l ? `<p class="note">Best after course 1. You are at lesson ${byId[l.id].n}: <a href="#lesson-${l.id}">${esc(l.title)}</a>.</p>` : ""}</header><div id="drill"></div>`, "page-room narrow"); window.Drills.daily($("#drill"));
+}
 
 /* ---------- library ---------- */
 // the odds page: worked out once by the engine, for the table of the school
