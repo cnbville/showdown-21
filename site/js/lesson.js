@@ -61,10 +61,17 @@ function softLinks(parts, seen, left, skip) {
     }
   }
 }
+// a button is a box of its own, and a line may break between a word and the full stop behind it. So the word and its signs stay together in one piece
+function together(root) {
+  const is = x => x && x.nodeType === 3; $$("button.gl", root).forEach(b => {
+    const p = b.previousSibling, n = b.nextSibling, open = is(p) && /[(["'\u2018\u201c]+$/.exec(p.data), end = is(n) && /^[.,:;!?)\]"'\u2019\u201d]+/.exec(n.data); if (!open && !end || b.parentElement.className === "gl-one") return;
+    const s = document.createElement("span"); s.className = "gl-one"; b.before(s); if (open) { p.data = p.data.slice(0, open.index); s.append(open[0]); } s.append(b); if (end) { n.data = n.data.slice(end[0].length); s.append(end[0]); }
+  });
+}
 // later courses take the words of the first two as known
 const skipFor = basics => g => !basics && g.tag === "basics";
 // the same in questions and answers, for words a student may not have met yet
-const words = el => softLinks($$(".feedback p, .story", el), new Set(), 3, skipFor(!Object.keys(window.Store.s.certs).length));
+const words = el => { softLinks($$(".feedback p, .story", el), new Set(), 3, skipFor(!Object.keys(window.Store.s.certs).length)); together(el); };
 function linkWords(root, blocks, basics) {
   // no links for words that this very lesson explains
   const seen = new Set(blocks.filter(b => b.t === "terms").flatMap(b => b.items.map(x => lookUp(x.term))).filter(Boolean));
@@ -72,7 +79,7 @@ function linkWords(root, blocks, basics) {
     if (b.closest(".mount, .show")) return; const g = lookUp(b.textContent); if (!g || seen.has(g)) return; seen.add(g);
     b.replaceWith(link(b.textContent, g));
   });
-  softLinks($$(".lead, p.body, ul.body li, .numbered p, .callout p, figure > .note", root).filter(x => !x.closest(".mount, .show")), seen, MOST, skipFor(basics));
+  softLinks($$(".lead, p.body, ul.body li, .numbered p, .callout p, figure > .note", root).filter(x => !x.closest(".mount, .show")), seen, MOST, skipFor(basics)); together(root);
 }
 function mountBlocks(root, blocks, basics) {
   linkWords(root, blocks, basics);

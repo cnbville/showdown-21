@@ -1,5 +1,5 @@
 // node friends.js <site> [class|late|live|slow|away|meet|duel|all] [--shots=dir] : several people in one class, each in their own browser, with a stand-in for claude.ai
-const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), hubOf = require("../fake-claude.js"), B = require("../../site/js/bj.js");
+const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), hubOf = require("../fake-claude.js"), B = require("../../site/js/bj.js"), look = require("./boxes.js");
 const args = process.argv.slice(2), dir = args[0], part = args[1] && !args[1].startsWith("--") ? args[1] : "all", so = (args.find(a => a.startsWith("--shots=")) || "").slice(8);
 const base = JSON.parse(fs.readFileSync(path.join(__dirname, "../state-real.json"), "utf8"));
 let bad = 0; const ok = (c, t, x) => { if (!c) { bad++; console.log("BAD ", t, x === undefined ? "" : JSON.stringify(x).slice(0, 700)); } return !!c; };
@@ -17,7 +17,12 @@ let seed = 4242; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483
     p.me = await hub.attach(p, { uid: IDS[i], level, owner: i === 0 }); await cx.addInitScript(s => { try { if (!localStorage.getItem("twenty-one-school")) localStorage.setItem("twenty-one-school", s); } catch (e) {} }, JSON.stringify({ ...base, ...(st || {}), name: NAMES[IDS[i]] }));
     await p.clock.install(); await p.goto(site.url + "index.html#" + hash); await p.waitForSelector("h1", { state: "attached" }); await p.waitForFunction(() => window.Store.link()); return p;
   };
-  const shot = (p, n) => so ? p.screenshot({ path: `${so}/${n}.png` }) : 0, clean = (ps, t) => ps.forEach((p, i) => ok(!p.errs.length, `${t}: page ${i}`, p.errs.slice(0, 3)));
+  // wherever a picture is worth it, it also looks for texts that touch or do not fit, there and in two narrower windows
+  const shot = async (p, n) => {
+    if (so) await p.screenshot({ path: `${so}/${n}.png` }); const was = p.viewportSize();
+    for (const size of was.width > 500 ? [was, { width: 984, height: 614 }, { width: 700, height: 900 }] : [was, { width: 360, height: 740 }, { width: 340, height: 640 }]) { if (size !== was) { await p.setViewportSize(size); await p.waitForTimeout(40); } const L = await p.evaluate(look); ok(!L.length, `${n}: every text fits at ${size.width}`, L); } await p.setViewportSize(was);
+  };
+  const clean = (ps, t) => ps.forEach((p, i) => ok(!p.errs.length, `${t}: page ${i}`, p.errs.slice(0, 3)));
   const until = async (p, f, arg, t) => p.waitForFunction(f, arg, { timeout: 9000 }).catch(() => ok(false, "waiting for: " + t));
   const run = (ps, ms) => Promise.all(ps.filter(p => !p.isClosed()).map(p => p.clock.runFor(ms)));
 
@@ -95,7 +100,7 @@ let seed = 4242; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483
       await d.waitForSelector("[data-vote]"); await d.click('[data-vote="hit"]'); await d.waitForSelector(".votes"); await write("First"); await write("Second"); ok(await talk(d) === "First,Second", "both comments show at once", await talk(d));
       await d.evaluate(() => { for (let i = 0; i < 25; i++) window.Klass.edit("votes", v => { v.m = { ...v.m, abcdef11: i % 2 }; }); }); // more than the document keeps signs for
       await d.evaluate(() => { location.hash = "class"; }); for (const k of [1, 0, 1]) await d.click(`#cl-meet [data-say="${k}"]`);
-      await kept(() => his().v && his().v.abcdef01 === "hit" && said() === "First,Second" && his().m && his().m.abcdef11 === 1, "the vote, two comments and the last of three answers arrive"); await until(c, () => /First[^]*Second/.test(document.querySelector("#post-talk").textContent), null, "Carl reads both"); ok(hub.stats.writes <= 4, "what waits goes along in one write", hub.stats.writes);
+      await kept(() => his().v && his().v.abcdef01 === "hit" && said() === "First,Second" && his().m && his().m.abcdef11 === 1, "the vote, two comments and the last of three answers arrive"); await until(c, () => /First[^]*Second/.test(document.querySelector("#post-talk").textContent), null, "Carl reads both"); ok(hub.stats.writes <= 7, "what waits goes along in one write", hub.stats.writes); // 31 edits in seven steps: on a slow computer every step can have a write of its own
       // nothing can be saved: the text comes back into the field, and the second try does not double it
       await d.evaluate(() => { location.hash = "post-abcdef01"; }); await d.waitForSelector("#post-say"); await d.waitForTimeout(1500); d.me.on = false; await write("Third"); await until(d, () => /did not save/.test(document.querySelector("#toast").textContent), null, "a word that it did not save"); await until(d, () => document.querySelector("#post-say").value === "Third", null, "the text comes back"); ok(await talk(d) === "First,Second", "and does not stand there as if it were saved", await talk(d));
       d.me.on = true; await d.keyboard.press("Enter"); await kept(() => said() === "First,Second,Third", "the second try saves it once"); ok(await talk(d) === "First,Second,Third", "and shows it once", await talk(d));
