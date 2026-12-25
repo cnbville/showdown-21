@@ -3,7 +3,7 @@
 (function () {
 "use strict";
 const B = window.BJ, R = window.Round, Bd = window.Board, St = window.Store, { $, $$, esc, plural, capital, say } = window.UI, pages = window.PAGES = window.PAGES || [], pg = () => window.Page;
-const ROUNDS = 4, BETS = [10, 20, 20, 30, 40, 50], NTH = ["first", "second", "third", "fourth"], CALL = { lose: 0, push: 1, win: 2, blackjack: 3 };
+const ROUNDS = 4, BETS = [10, 20, 20, 30, 40, 50], NTH = ["first", "second", "third", "fourth"], CALL = { lose: 0, push: 1, win: 2, blackjack: 3 }, WORD = { lose: "Lost", push: "Push", win: "Won" }; // the short words are for split hands, which have no room for more on a phone
 let G = null, soft = false; // the shift under way, and whether the dealer hits a soft 17
 
 // what a hand is called. A 21 after a split is no blackjack
@@ -60,7 +60,7 @@ function settle(fresh) { G.list = waiting(G.T); pay(fresh); }
 function pay(fresh) {
   const { T, list, at } = G, x = list[at]; if (!x) return end(); draw(fresh); const s = T.seats[x.i], h = x.h, b = h.bet, more = b * 1.5, d = B.score(T.dealer.cards), mine = total(T.dealer.cards), theirs = total(h.cards, h.split);
   const why = { blackjack: `a blackjack gets 3 to 2: ${more} for a bet of ${b}.`, win: d.bust ? `you are bust, so every hand that is still in wins: pay ${b}.` : `${theirs} beats ${mine}: pay ${b}.`, push: `both have ${mine}. That is a push, and the bet stays where it is.`, lose: `${mine} beats ${theirs}: collect ${b}.` }[h.res], sign = { blackjack: [`Paid ${more}`, "good"], win: [`Paid ${b}`, "good"], push: ["Push", "gold"], lose: [`Collected ${b}`, ""] }[h.res];
-  ask(d.bust ? `You are bust with ${d.t}` : `You have ${mine}`, `${esc(s.name)}${s.hands.length > 1 ? `'s ${NTH[x.k]} hand` : ""} has ${theirs}. The bet is ${b}${h.dbl ? ", doubled" : ""}.`, [`Collect ${b}`, "Push", `Pay ${b}`, `Pay ${more}`], CALL[h.res], capital(why), () => { window.Sound.result(h.res); G.paid.push([x, ...sign]); G.at++; pay(); });
+  ask(d.bust ? `You are bust with ${d.t}` : `You have ${mine}`, `${esc(s.name)}${s.hands.length > 1 ? `'s ${NTH[x.k]} hand` : ""} has ${theirs}. The bet is ${b}${h.dbl ? ", doubled" : ""}.`, [`Collect ${b}`, "Push", `Pay ${b}`, `Pay ${more}`], CALL[h.res], capital(why), () => { window.Sound.result(h.res); G.paid.push([x, s.hands.length > 1 ? WORD[h.res] : sign[0], sign[1]]); G.at++; pay(); });
 }
 // every bet is settled: now the table shows the results
 function end() {
