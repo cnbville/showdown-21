@@ -1,0 +1,28 @@
+name: Everything painted on a Mac
+
+on:
+  push:
+    branches: ['try/painted']
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: ${{ matrix.on }} ${{ matrix.part }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: macos-26, part: 1/3 }
+          - { on: macos-26, part: 2/3 }
+          - { on: macos-26, part: 3/3 }
+          - { on: macos-15, part: 1/3 }
+    steps:
+      - uses: actions/checkout@v6
+      - run: sw_vers; system_profiler SPDisplaysDataType; npm run build > /dev/null; python3 mac/build.py > /dev/null; python3 -m pip install -q --break-system-packages pillow numpy
+      - run: python3 mac/painted.py ${{ matrix.part }}
+      - if: always()
+        run: for f in out/pictures/*.jpg; do n=$(basename "$f" .jpg); echo "PIC $n"; base64 -i "$f" | tr -d '\n' | fold -w 2000; echo; echo "END $n"; done
