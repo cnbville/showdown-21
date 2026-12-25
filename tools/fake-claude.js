@@ -2,14 +2,14 @@
 // The rules are the ones the school declares: everybody reads the class, each person writes only their own documents, and data/users/<id> is private.
 const SHARED = /^(class|posts|votes|weekly|tables|live)\/([^/]+)$/;
 module.exports = function hub(o) {
-  o = o || {}; const docs = new Map(), pages = [], stats = { writes: 0, refused: [], biggest: 0 }, wait = ms => new Promise(r => setTimeout(r, ms));
+  o = o || {}; const docs = new Map(), pages = [], stats = { writes: 0, refused: [], biggest: 0, away: 0 }, wait = ms => new Promise(r => setTimeout(r, ms));
   const readable = (path, uid) => { const m = path.match(/^data\/users\/([^/]+)/); return !m || m[1] === uid; };
   // a write reaches the other pages after a moment. The page that wrote has heard of it before: see write() below
   async function push(path, by) { const d = docs.has(path) ? docs.get(path) : null; await wait(o.delay == null ? 15 : o.delay); await Promise.all(pages.filter(p => p !== by && p.on && !p.page.isClosed() && readable(path, p.uid)).map(p => p.page.evaluate(([a, b]) => window.__push && window.__push(a, b), [path, d]).catch(() => {}))); }
   async function attach(page, who) {
     const me = { page, uid: who.uid, on: true, level: who.level || "interact" }; pages.push(me);
     await page.exposeFunction("__hub", async (op, path, data) => {
-      if (!me.on) return { error: "unavailable" }; if (op === "list") return [...docs.entries()].filter(([k]) => k.startsWith(path + "/") && k.split("/").length === path.split("/").length + 1 && readable(k, me.uid)); if (op === "get") return readable(path, me.uid) && docs.has(path) ? docs.get(path) : null;
+      if (!me.on) { stats.away++; return { error: "unavailable" }; } if (op === "list") return [...docs.entries()].filter(([k]) => k.startsWith(path + "/") && k.split("/").length === path.split("/").length + 1 && readable(k, me.uid)); if (op === "get") return readable(path, me.uid) && docs.has(path) ? docs.get(path) : null;
       await wait(o.ack == null ? 60 : o.ack); /* the way to the server and back */ const m = path.match(SHARED), own = m ? m[2] === me.uid : path.startsWith(`data/users/${me.uid}/`); if (!own || me.level === "view") { stats.refused.push(me.uid + " → " + path); return { error: "invalid_argument" }; }
       stats.writes++; if (op === "delete") docs.delete(path); else { const s = JSON.stringify(data); stats.biggest = Math.max(stats.biggest, s.length); if (s.length > 262144) return { error: "invalid_argument" }; docs.set(path, JSON.parse(s)); } if (o.onWrite) o.onWrite(path, docs.get(path)); push(path, me); return {};
     });

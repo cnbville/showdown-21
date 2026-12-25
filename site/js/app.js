@@ -232,7 +232,7 @@ function you() {
   (window.Update || window.Desk).card($("#app-card")); window.UI.stacks($(".you-grid", view)); $$("[data-cert]", view).forEach(b => b.onclick = () => certificate(courseById[b.dataset.cert])); $("#p-name").onchange = e => { St.name(e.target.value); toast("Name saved"); };
   $("#code-copy").onclick = () => window.UI.copy(St.exportCode(), "#code-in", "Code copied");
   $("#code-use").onclick = () => { try { St.importCode($("#code-in").value); toast("Progress added"); you(); } catch (e) { toast("That is not a progress code"); } };
-  const w = $("#wipe"); w.onclick = () => { if (w.dataset.sure) { if (Date.now() - w.dataset.sure < 700) return; St.reset(); toast("Progress cleared"); you(); return; } w.dataset.sure = Date.now(); w.textContent = "Tap again to erase everything"; setTimeout(() => { if (document.body.contains(w)) { delete w.dataset.sure; w.textContent = "Erase my progress"; } }, 4000); }; drawBoard();
+  window.UI.twice($("#wipe"), "progress", "Tap again to erase everything", () => { St.reset(); toast("Progress cleared"); you(); }); drawBoard();
 }
 
 /* ---------- navigation ---------- */

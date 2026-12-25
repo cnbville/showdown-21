@@ -2,7 +2,7 @@
    who made it (posts/<id>, field d), a result in the document of the person who played (votes/<id>, field d: right answers by duel). The first try counts. */
 (function () {
 "use strict";
-const { $, $$, plural, toast, settle } = window.UI, St = window.Store, K = window.Klass, DAY = 864e5, OPEN = 14 * DAY, MOST = 3, TOP = 120;
+const { $, $$, plural, toast, settle, twice } = window.UI, St = window.Store, K = window.Klass, DAY = 864e5, OPEN = 14 * DAY, MOST = 3, TOP = 120;
 const isId = x => /^[a-z0-9]{6,24}$/.test(x), score = n => Number.isInteger(n) && n >= 0 && n <= TOP, fine = y => K.isObj(y) && Number.isInteger(y.seed) && y.seed > 0 && y.seed < 2 ** 32 && score(y.n) && y.at > Date.now() - OPEN && y.at < Date.now() + DAY;
 // what is open, the newest first. A duel stays open for two weeks
 function duels() {
@@ -15,7 +15,7 @@ function results(d) { const L = [{ by: d.by, n: d.n }]; K.rows("votes").forEach(
 const mine = d => { const r = results(d).find(x => x.by === K.uid()); return r ? r.n : null; };
 
 /* ---------- writing: only my own documents ---------- */
-const offer = (seed, n) => K.edit("posts", v => { v.d = Object.fromEntries([...Object.entries(K.isObj(v.d) ? v.d : {}).filter(x => fine(x[1])).sort((a, b) => b[1].at - a[1].at).slice(0, MOST - 1), [K.newId(), { seed, n: Math.min(n, TOP), at: Date.now() }]]); });
+const offer = (seed, n) => { const id = K.newId(), at = Date.now(); return K.edit("posts", v => { v.d = Object.fromEntries([...Object.entries(K.isObj(v.d) ? v.d : {}).filter(x => fine(x[1])).sort((a, b) => b[1].at - a[1].at).slice(0, MOST - 1), [id, { seed, n: Math.min(n, TOP), at }]]); }); };
 const drop = id => K.edit("posts", v => { if (K.isObj(v.d)) delete v.d[id]; });
 const played = (id, n) => K.edit("votes", v => { const o = K.isObj(v.d) ? v.d : {}; if (score(o[id])) return; v.d = Object.fromEntries([...Object.entries(o).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-20), [id, Math.min(n, TOP)]]); });
 
@@ -32,7 +32,7 @@ function draw(el) {
     : L.length ? `<div class="st-shelf-head"><h2>${L.length > 1 ? "Duels" : "A duel"}</h2><span>The same hands, sixty seconds</span></div>${L.map(html).join("")}${K.canWrite() ? '<div class="st-actions"><a class="st-btn glass small" href="#sprint">Start another duel</a></div>' : ""}`
     : K.canWrite() ? '<a class="courserow wide" href="#sprint"><span class="cr-text"><b>Start a duel</b><small>Play the 60-second sprint and pass it on. Your friends get the same hands in the same order.</small></span><span class="st-btn glass">To the sprint</span></a>' : "";
   if (el.last === h) return; const a = document.activeElement, held = el.contains(a) && a.closest("[data-duel]") && a.closest("[data-duel]").dataset.duel; el.last = el.innerHTML = h;
-  $$("[data-off]", el).forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to take it back"; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = "Take it back"; } }, 4000); return; } if (await drop(b.closest("[data-duel]").dataset.duel)) toast("The duel is gone"); redraw(); });
+  $$("[data-off]", el).forEach(b => { const id = b.closest("[data-duel]").dataset.duel; twice(b, "duel " + id, "Tap again to take it back", async () => { if (await drop(id)) toast("The duel is gone"); redraw(); }); });
   K.faces(el); if (held) { const b = $(`[data-duel="${held}"] .st-btn`, el); if (b) b.focus({ preventScroll: true }); }
 }
 const redraw = () => { $$("[data-duels]").forEach(draw); if (window.Sprint && window.Sprint.news) window.Sprint.news(); }, card = el => { if (el && el.isConnected) { el.dataset.duels = "1"; draw(el); } };

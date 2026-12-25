@@ -2,7 +2,7 @@
    Everybody writes only their own documents (posts/<id>, votes/<id>, weekly/<id>), and whatever other people wrote is checked first and shown as text. */
 (function () {
 "use strict";
-const { $, $$, esc, plural, icon, toast, gradePill, capital, setFace, card, cards, settle } = window.UI, B = window.BJ, C = window.Coach, Bd = window.Board, St = window.Store, T = window.Tables;
+const { $, $$, esc, plural, icon, toast, gradePill, capital, setFace, card, cards, settle, twice } = window.UI, B = window.BJ, C = window.Coach, Bd = window.Board, St = window.Store, T = window.Tables;
 const pages = window.PAGES = window.PAGES || [], pg = () => window.Page, SEEN = "twenty-one-class-seen", KEEP = { posts: 30, votes: 300, weeks: 8, talk: 5 };
 const isObj = x => x && typeof x === "object" && !Array.isArray(x), num = x => Number.isFinite(x) ? x : 0, txt = (x, k) => typeof x === "string" ? x.trim().slice(0, k) : "", isId = x => /^[a-z0-9]{6,24}$/.test(x);
 const ROWS = { posts: new Map(), votes: new Map(), weekly: new Map() }, got = { posts: false, votes: false, weekly: false }, lanes = {}; let on = false, people = {}, cache = null, shown = null, seen = 0; try { seen = +localStorage.getItem(SEEN) || 0; } catch (e) {}
@@ -11,7 +11,7 @@ const uid = () => (St.link() || {}).uid || "", canWrite = () => !!(St.link() || 
 /* ---------- reading ---------- */
 function start() {
   const l = St.link(); if (on || !l) return; on = true;
-  Object.keys(ROWS).forEach(c => l.db.collection(c).onSnapshot(snap => { ROWS[c] = new Map(snap.docs.map(d => [d.id, d.data() || {}])); if (!snap.metadata.fromCache) got[c] = true; changed(c); }, () => {}));
+  Object.keys(ROWS).forEach(c => l.db.collection(c).onSnapshot(snap => { ROWS[c] = new Map(snap.docs.map(d => [d.id, d.data() || {}])); if (!snap.metadata.hasPendingWrites && !(snap.metadata.fromCache && got[c])) base[c] = ROWS[c].get(l.uid); if (due[c].length) ROWS[c].set(l.uid, myDoc(c)); if (!snap.metadata.fromCache) got[c] = true; changed(c); }, () => {}));
 }
 function changed(c) { cache = null; if (c === "weekly") sendWeeks(); badge(); if (c !== "weekly" && window.Meet) settle(window.Meet.redraw); if (c !== "weekly" && window.Duel) window.Duel.redraw(); settle(() => { if (shown && shown.isConnected) shown.redraw(c); else shown = null; }); }
 // a finished round written by somebody else, rebuilt field by field: null when it does not add up
@@ -41,17 +41,30 @@ function badge() { const n = posts().some(p => p.by !== uid() && p.at > seen), m
 const saw = () => { seen = Date.now(); try { localStorage.setItem(SEEN, String(seen)); } catch (e) {} badge(); };
 
 /* ---------- writing: my own document, as a whole, one write at a time ---------- */
-function edit(c, f) {
-  const l = St.link(); if (!l || !l.write || !got[c]) return Promise.resolve(false); const v = JSON.parse(JSON.stringify(ROWS[c].get(l.uid) || {})); f(v); v.name = St.s.name; ROWS[c].set(l.uid, v); cache = null;
-  return lanes[c] = (lanes[c] || Promise.resolve()).then(() => l.db.doc(`${c}/${l.uid}`).set(ROWS[c].get(l.uid))).then(() => true, () => { toast("That did not save. Check your connection and try again."); return false; });
+// An edit is a function that changes the document. What arrives while an edit waits for its turn or is on its way does not know about it yet. So the edit is done again on
+// everything that arrives, until its sign (in e, the last twenty) comes back with it. It has to do the same every time: times and new ids are made before it.
+// An edit that could not be saved is taken out again
+const due = { posts: [], votes: [], weekly: [] }, base = {};
+function myDoc(c) {
+  const v = JSON.parse(JSON.stringify(base[c] || {})), signs = Array.isArray(v.e) ? v.e : [], last = due[c].map(x => signs.includes(x.id)).lastIndexOf(true); due[c].forEach((x, i) => { x.there = i <= last; }); // what came before went along
+  due[c] = due[c].filter(x => !x.saved || !x.there && Date.now() - x.saved < 2e4); due[c].forEach(x => { if (!x.there) { x.f(v); v.name = St.s.name; signs.push(x.id); v.e = signs.slice(-20); } }); return v;
+}
+function edit(c, f, quiet) {
+  const l = St.link(); if (!l || !l.write || !got[c]) return Promise.resolve(false); const x = { id: newId(), f, saved: 0 }, put = () => { ROWS[c].set(l.uid, myDoc(c)); cache = null; }; due[c].push(x); put(); if (!quiet) changed(c);
+  return lanes[c] = (lanes[c] || Promise.resolve()).then(async () => {
+    if (x.saved) return true; const all = due[c].slice(); // the ones that wait go along, and find out when it is their turn
+    try { await l.db.doc(`${c}/${l.uid}`).set(ROWS[c].get(l.uid)); all.forEach(y => { y.saved = Date.now(); }); return true; }
+    catch (e) { due[c] = due[c].filter(y => y !== x); put(); if (!quiet) { changed(c); toast("That did not save. Check your connection and try again."); } return false; }
+  });
 }
 const newest = (o, k, at) => Object.fromEntries(Object.entries(o).sort((a, b) => at(b[1]) - at(a[1])).slice(0, k)), newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-function addPost(p) { const id = newId(); return edit("posts", v => { v.p = newest({ ...(isObj(v.p) ? v.p : {}), [id]: { ...p, at: Date.now() } }, KEEP.posts, x => num(x.at)); }).then(ok => ok && id); }
+function addPost(p) { const id = newId(), at = Date.now(); return edit("posts", v => { v.p = newest({ ...(isObj(v.p) ? v.p : {}), [id]: { ...p, at } }, KEEP.posts, x => num(x.at)); }).then(ok => ok && id); }
 const dropPost = id => edit("posts", v => { if (isObj(v.p)) delete v.p[id]; });
 function vote(id, a) { const first = !myVote(id); return edit("votes", v => { v.v = { ...(isObj(v.v) ? v.v : {}), [id]: a }; const k = Object.keys(v.v); if (k.length > KEEP.votes) k.sort().slice(0, k.length - KEEP.votes).forEach(x => { delete v.v[x]; }); }).then(ok => { if (ok && first) St.addXp(3); return ok; }); }
-const comment = (id, t) => edit("votes", v => { v.c = isObj(v.c) ? v.c : {}; v.c[id] = [...(Array.isArray(v.c[id]) ? v.c[id] : []), { t, at: Date.now() }].slice(-KEEP.talk); });
-// weeks that are not in the shared list yet, such as one played before signing in
-function sendWeeks() { if (!canWrite() || !got.weekly) return; const own = ROWS.weekly.get(uid()), w = own && isObj(own.w) ? own.w : {}, miss = Object.keys(St.s.week).sort().slice(-KEEP.weeks).filter(k => !w[k]); if (miss.length) edit("weekly", v => { v.w = isObj(v.w) ? v.w : {}; miss.forEach(k => { const x = St.s.week[k]; v.w[k] = { score: x.score, net: x.net, at: x.at, h: (x.h || []).map(y => ({ n: y[0], p: y[1] })) }; }); Object.keys(v.w).sort().slice(0, -KEEP.weeks).forEach(k => { delete v.w[k]; }); }); }
+const comment = (id, t) => { const at = Date.now(); return edit("votes", v => { v.c = isObj(v.c) ? v.c : {}; v.c[id] = [...(Array.isArray(v.c[id]) ? v.c[id] : []), { t, at }].slice(-KEEP.talk); }); };
+// weeks that are not in the shared list yet, such as one played before signing in. When that does not work, it is tried again after a minute
+let later = 0;
+function sendWeeks() { if (!canWrite() || !got.weekly || later) return; const own = ROWS.weekly.get(uid()), w = own && isObj(own.w) ? own.w : {}, miss = Object.keys(St.s.week).sort().slice(-KEEP.weeks).filter(k => !w[k]); if (miss.length) edit("weekly", v => { v.w = isObj(v.w) ? v.w : {}; miss.forEach(k => { const x = St.s.week[k]; v.w[k] = { score: x.score, net: x.net, at: x.at, h: (x.h || []).map(y => ({ n: y[0], p: y[1] })) }; }); Object.keys(v.w).sort().slice(0, -KEEP.weeks).forEach(k => { delete v.w[k]; }); }, true).then(ok => { if (!ok) later = setTimeout(() => { later = 0; sendWeeks(); }, 6e4); }); }
 const weekRows = key => { const o = []; ROWS.weekly.forEach((x, by) => { const w = isObj(x.w) && x.w[key]; if (isObj(w)) o.push({ by, score: Math.max(0, Math.min(100, Math.round(num(w.score)))), net: num(w.net), at: num(w.at), h: Array.isArray(w.h) ? w.h.slice(0, 15).filter(isObj).map(y => [num(y.n), num(y.p)]) : [] }); }); const m = St.s.week[key]; if (m && !o.some(r => r.by === uid())) o.push({ by: uid() || "me", ...m, h: m.h || [] }); return o.sort((a, b) => b.score - a.score || b.net - a.net); };
 
 /* ---------- the page of the class ---------- */
@@ -108,12 +121,12 @@ function postPage(id) {
   function dock() {
     const el = $("#post-dock"), v = votesOf(id), my = myVote(id), n = Object.values(v).reduce((a, x) => a + x.length, 0); if (!el) return;
     if (!mine && !my) { el.innerHTML = `<div class="action-bar vote-bar">${opts.map(k => `<button type="button" class="st-btn glass" data-vote="${k}">${B.ACTNAME[k]}</button>`).join("")}</div><p class="waiting">${canWrite() ? "Vote first. Then you see the others, the coach and what really happened." : "Voting needs an invitation as an editor."}</p>`; $$("[data-vote]", el).forEach(b => { b.disabled = !canWrite(); b.onclick = async () => { $$("[data-vote]", el).forEach(x => { x.disabled = true; }); if (await vote(id, b.dataset.vote)) toast("Vote counted. +3 XP"); dock(); }; }); return; }
-    const w = r.net; el.innerHTML = `<div class="votes">${opts.map(k => `<div class="vote ${k === my ? "mine" : ""}"><b>${B.ACTNAME[k]}</b><span class="vbar" role="img" aria-label="${plural(v[k].length, "vote")}"><i style="width:${n ? v[k].length / n * 100 : 0}%"></i></span><span class="vn">${v[k].length}</span>${gradePill(C.grade(m.w, up, r.r, can, k, tc).grade)}<small>${v[k].map(i => `<span data-nm="${esc(i)}"></span>`).join(", ")}</small></div>`).join("")}</div>
+    const w = r.net, held = document.activeElement && document.activeElement.id === "post-drop"; el.innerHTML = `<div class="votes">${opts.map(k => `<div class="vote ${k === my ? "mine" : ""}"><b>${B.ACTNAME[k]}</b><span class="vbar" role="img" aria-label="${plural(v[k].length, "vote")}"><i style="width:${n ? v[k].length / n * 100 : 0}%"></i></span><span class="vn">${v[k].length}</span>${gradePill(C.grade(m.w, up, r.r, can, k, tc).grade)}<small>${v[k].map(i => `<span data-nm="${esc(i)}"></span>`).join(", ")}</small></div>`).join("")}</div>
       <div class="verdict big"><span class="st-pill gold">Coach</span><p>${esc(A.why)}</p></div><div class="dock-end"><span class="st-outline net" aria-hidden="true">${w ? Bd.signed(w) : "0"}</span><div class="de-text"><b>${mine ? "You" : `<span data-nm="${esc(p.by)}"></span>`} ${DID[m.a]}.</b><small>${esc(Bd.told(r, mine ? "" : nameOf(p.by)))}</small></div><div class="st-actions"><a class="st-btn primary" href="#hand-c${id}">See the whole round</a>${mine ? '<button type="button" class="st-btn glass" id="post-drop">Take it down</button>' : ""}</div></div>`; faces(el);
-    const d = $("#post-drop", el); if (d) d.onclick = async () => { if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = "Tap again to remove"; setTimeout(() => { if (d.isConnected) { delete d.dataset.sure; d.textContent = "Take it down"; } }, 4000); return; } if (await dropPost(id)) { toast("The hand is no longer shared"); go("class"); } };
+    const d = $("#post-drop", el); if (d) { twice(d, "hand " + id, "Tap again to remove", async () => { if (await dropPost(id)) { toast("The hand is no longer shared"); if (location.hash === "#post-" + id) go("class"); } }); if (held) d.focus({ preventScroll: true }); }
   }
   function talk() { const el = $("#post-talk"); if (!el) return; const c = talkOf(id), open = mine || myVote(id) || !canWrite(); el.innerHTML = !c.length ? '<p class="note">No comments yet.</p>' : open ? c.map(m => `<div class="said"><span class="sd-who">${name(m.by)}<small>${ago(m.at)}</small></span><p>${esc(m.t)}</p></div>`).join("") : `<p class="note">${plural(c.length, "comment")}. You can read ${c.length > 1 ? "them" : "it"} after your vote.</p>`; faces(el); }
-  const f = $("#post-form"); if (f) { const t = $("#post-say"); t.oninput = () => { t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; }; t.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } }; f.onsubmit = async e => { e.preventDefault(); const x = t.value.trim(); if (!x) return; t.value = ""; if (!await comment(id, x)) t.value = x; talk(); }; }
+  const f = $("#post-form"); if (f) { const t = $("#post-say"); t.oninput = () => { t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; }; t.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } }; f.onsubmit = async e => { e.preventDefault(); const x = t.value.trim(); if (!x) return; t.value = ""; if (!await comment(id, x)) t.value = [x, t.value].filter(Boolean).join(" "); talk(); }; }
   shown = $("#post-dock"); shown.redraw = () => { if (!posts().some(x => x.id === id)) return go("class"); dock(); talk(); }; dock(); talk(); faces(view); if (p.at > seen) saw();
 }
 

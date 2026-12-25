@@ -88,6 +88,18 @@ const toastLater = msg => { if ($("#toast").firstChild) setTimeout(() => toastLa
 let pressing = false, waiting = [], limit = 0;
 const flush = () => { pressing = false; clearTimeout(limit); const L = waiting; waiting = []; L.forEach(f => f()); }, settle = f => { if (!pressing) return f(); if (!waiting.includes(f)) waiting.push(f); };
 ["pointerdown", "mousedown"].forEach(t => addEventListener(t, () => { pressing = true; clearTimeout(limit); limit = setTimeout(flush, 700); }, true)); ["pointerup", "mouseup", "pointercancel"].forEach(t => addEventListener(t, () => setTimeout(flush, 0), true));
+/* ---------- tap twice ---------- */
+// a button that takes something away asks for a second tap within four seconds. The first tap belongs to the thing and not to the button: when something of a friend
+// arrives in between, the page draws a new button, and that one still knows. A double click is one tap
+let armed = "", since = 0, calm = 0;
+const rest = () => { clearTimeout(calm); armed = ""; $$("[data-twice]").forEach(b => { b.textContent = b.dataset.twice; }); };
+const twice = (b, thing, ask, then) => {
+  b.dataset.twice = b.textContent; if (armed === thing) b.textContent = ask;
+  b.onclick = e => {
+    if (armed === thing) { if (e.timeStamp - since < 500) return; rest(); then(); return; }
+    rest(); armed = thing; since = e.timeStamp; b.textContent = ask; calm = setTimeout(rest, 4000);
+  };
+};
 /* ---------- for screen readers ---------- */
 // spoken after a part of the page was redrawn; card signs become words
 const say = text => { const el = $("#say"); el.textContent = ""; setTimeout(() => { el.textContent = String(text).replace(/\*\*/g, "").replace(/(10|[2-9JQKA])([\u2660\u2665\u2666\u2663])\uFE0E?/g, (m, r, s) => P.cardName((r === "10" ? "T" : r) + "shdc"["\u2660\u2665\u2666\u2663".indexOf(s)])); }, 80); };
@@ -146,5 +158,5 @@ function stacks(el) {
   el.append(...[all.slice(0, cut), all.slice(cut)].map(list => { const d = document.createElement("div"); d.className = "stack"; d.append(...list); return d; }));
 }
 
-window.UI = { online, stacks, PICTURE, copy, settle, stayOn, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, totalOf, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
+window.UI = { online, stacks, PICTURE, copy, settle, twice, stayOn, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, totalOf, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
 })();

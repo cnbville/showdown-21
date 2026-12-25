@@ -1,7 +1,7 @@
 /* The plan for the week, and the log of casino visits. The session guard is in guard.js. */
 (function () {
 "use strict";
-const { $, $$, esc, md, plural, capital, icon, meter, toast, say } = window.UI, St = window.Store, T = window.Tables, G = T.GAMES, signed = window.Board.signed, pg = () => window.Page;
+const { $, $$, esc, md, plural, capital, icon, meter, toast, say, twice } = window.UI, St = window.Store, T = window.Tables, G = T.GAMES, signed = window.Board.signed, pg = () => window.Page;
 const pages = window.PAGES = window.PAGES || [], count = n => Math.round(n).toLocaleString("en-US");
 const dateOf = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }, day = (k, o) => dateOf(k).toLocaleDateString("en-GB", o || { day: "numeric", month: "long" });
 const chips = on => `<nav class="st-chips" aria-label="You">${[["you", "Overview"], ["plan", "This week"], ["deck", "Your deck"], ["my-chart", "Your chart"], ["notebook", "Notebook"], ["visits", "Casino visits"]].map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
@@ -142,7 +142,7 @@ function sheet(id, from) {
   document.body.append(d); d.addEventListener("close", () => { d.remove(); const b = id && $(`[data-n="${id}"]`) || was; if (b && document.body.contains(b)) b.focus({ preventScroll: true }); }); d.addEventListener("click", e => { if (e.target === d) d.close(); }); $("[data-x]", d).onclick = () => d.close();
   f.onsubmit = e => { e.preventDefault(); if (!/^\d{4}-\d\d-\d\d$/.test(F.d.value)) { F.d.focus(); return toast("Pick a date"); } if (F.buy.value === "" && F.out.value === "") { F.buy.focus(); return toast("Fill in both amounts"); }
     St.book.save("nights", { d: F.d.value, title: F.title.value.trim(), buy: n("buy"), out: n("out"), hours: Math.min(48, n("hours")), bet: n("bet"), stop: x && x.stop || 0, kept, note: F.note.value.trim() }, id); d.close(); again(); toast(id ? "Changed" : "Visit saved"); if (from && from.saved) from.saved(); };
-  const del = $("[data-del]", d); if (del) del.onclick = () => { if (del.dataset.sure) { if (Date.now() - del.dataset.sure < 500) return; St.book.drop("nights", id); d.close(); again(); toast("Deleted"); return; } del.dataset.sure = Date.now(); del.textContent = "Tap again to delete it"; };
+  const del = $("[data-del]", d); if (del) twice(del, "visit " + id, "Tap again to delete it", () => { St.book.drop("nights", id); d.close(); again(); toast("Deleted"); });
   d.showModal(); (x || F.title.value ? F.buy : F.title).focus();
 }
 const again = () => { if (pg().shown === "visits") pg().refresh(); };

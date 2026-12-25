@@ -2,7 +2,7 @@
    (posts/<id>, field m), an answer in the document of the person who gives it (votes/<id>, field m). Everybody reads the time on their own clock. */
 (function () {
 "use strict";
-const { $, $$, esc, icon, toast, plural, settle } = window.UI, St = window.Store, K = window.Klass, MIN = 6e4, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const { $, $$, esc, icon, toast, plural, settle, twice } = window.UI, St = window.Store, K = window.Klass, MIN = 6e4, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const LONG = 3 * HOUR, AHEAD = 90 * DAY, MOST = 3, told = new Set(); // an evening counts for three hours, and one person plans at most three
 const isId = x => /^[a-z0-9]{6,24}$/.test(x), isPlan = y => K.isObj(y) && Number.isFinite(y.at) && y.at > Date.now() - LONG && y.at < Date.now() + AHEAD + DAY;
 // what is ahead or going on, the next one first
@@ -14,7 +14,7 @@ function plans() {
 function who(p) { const yes = [p.by], no = []; K.rows("votes").forEach((x, by) => { if (by === p.by || !K.isObj(x.m)) return; if (x.m[p.id] === 1) yes.push(by); else if (x.m[p.id] === 0) no.push(by); }); return { yes, no }; }
 
 /* ---------- writing: old plans and old answers go when a new one comes ---------- */
-const add = (at, text) => K.edit("posts", v => { v.m = Object.fromEntries([...Object.entries(K.isObj(v.m) ? v.m : {}).filter(x => isPlan(x[1])), [K.newId(), { at, text, made: Date.now() }]]); });
+const add = (at, text) => { const id = K.newId(), made = Date.now(); return K.edit("posts", v => { v.m = Object.fromEntries([...Object.entries(K.isObj(v.m) ? v.m : {}).filter(x => isPlan(x[1])), [id, { at, text, made }]]); }); };
 const drop = id => K.edit("posts", v => { if (K.isObj(v.m)) delete v.m[id]; });
 const say = (id, yes) => K.edit("votes", v => { v.m = Object.fromEntries([...Object.entries(K.isObj(v.m) ? v.m : {}).filter(x => x[0] !== id).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-20), [id, yes ? 1 : 0]]); });
 
@@ -31,10 +31,10 @@ function draw(el) {
   const page = el.id === "cl-meet", all = St.link() ? plans() : [], L = page ? all.slice(0, 5) : all.filter(p => p.at < Date.now() + 7 * DAY).slice(0, 1), can = page && K.canWrite() && all.filter(p => p.by === K.uid()).length < MOST;
   const more = !can ? "" : L.length ? '<div class="st-actions"><button type="button" class="st-btn glass small" data-new>Plan another evening</button></div>' : '<div class="courserow wide"><span class="cr-text"><b>Plan an evening</b><small>Name a day and a time. Your friends see it here and on their home page, and say if they come.</small></span><button type="button" class="st-btn glass" data-new>Pick a day</button></div>';
   const h = (L.length ? `<div class="st-shelf-head"><h2>${L.length > 1 ? "Evenings together" : "An evening together"}</h2>${page ? "<span>In your own time zone</span>" : ""}</div>${L.map(html).join("")}` : "") + more; if (el.last === h) return;
-  const a = document.activeElement, held = el.contains(a) && a.closest("[data-plan]") && [a.closest("[data-plan]").dataset.plan, a.dataset.say]; el.last = el.innerHTML = h;
+  const a = document.activeElement, held = el.contains(a) && a.closest("[data-plan]") && `[data-plan="${a.closest("[data-plan]").dataset.plan}"] ${a.dataset.say ? `[data-say="${a.dataset.say}"]` : a.matches("a") ? "a" : "[data-off]"}`; el.last = el.innerHTML = h;
   $$("[data-say]", el).forEach(b => b.onclick = async () => { const id = b.closest("[data-plan]").dataset.plan, yes = b.dataset.say === "1"; if (b.getAttribute("aria-pressed") === "true") return; if (await say(id, yes)) toast(yes ? "You are in" : "Your friends see that you cannot come"); redraw(); });
-  $$("[data-off]", el).forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to call it off"; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = "Call it off"; } }, 4000); return; } if (await drop(b.closest("[data-plan]").dataset.plan)) toast("The evening is off"); redraw(); });
-  const n = $("[data-new]", el); if (n) n.onclick = sheet; K.faces(el); if (held) { const b = $(`[data-plan="${held[0]}"] [data-say="${held[1]}"]`, el); if (b) b.focus({ preventScroll: true }); }
+  $$("[data-off]", el).forEach(b => { const id = b.closest("[data-plan]").dataset.plan; twice(b, "plan " + id, "Tap again to call it off", async () => { if (await drop(id)) toast("The evening is off"); redraw(); }); });
+  const n = $("[data-new]", el); if (n) n.onclick = sheet; K.faces(el); if (held) { const b = $(held, el); if (b) b.focus({ preventScroll: true }); }
 }
 const redraw = () => $$("[data-meet]").forEach(draw), card = el => { if (el && el.isConnected) { el.dataset.meet = "1"; draw(el); } };
 function sheet() {
