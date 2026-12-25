@@ -137,5 +137,7 @@ const online = {
 // copies a text. Where that is not allowed, the text stands selected in its field and can be copied by hand
 async function copy(text, field, done) { try { await navigator.clipboard.writeText(text); toast(done); } catch (e) { const t = $(field); if (!t) return; /* the page was left in the meantime */ t.value = text; t.focus(); t.select(); toast("Copy the selected text"); } }
 
-window.UI = { online, copy, settle, stayOn, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, totalOf, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
+// pictures to save or to print are drawn in memory: without a graphics chip, or when it is busy, Safari hands back an empty picture otherwise
+const PICTURE = { willReadFrequently: true };
+window.UI = { online, PICTURE, copy, settle, stayOn, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, totalOf, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
 })();

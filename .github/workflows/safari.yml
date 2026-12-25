@@ -22,6 +22,10 @@ jobs:
       - name: What it said
         if: always()
         run: grep -E '^BAD|PROBLEMS|all good|voices' out/safari.txt | head -40 | while IFS= read -r l; do echo "::notice::$l"; done
+      - name: Pictures
+        if: always()
+        run: |
+          for f in $(ls out/safari/*.png | grep -E "/($(cat .github/pictures 2>/dev/null || echo none))\.png$"); do n=$(basename "$f" .png); sips -s format jpeg -s formatOptions 62 -Z 1000 "$f" --out "out/$n.jpg" > /dev/null; echo "PIC $n"; base64 -i "out/$n.jpg" | fold -w 2000; echo "END $n"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

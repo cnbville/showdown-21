@@ -10,7 +10,7 @@ const inks = () => Object.fromEntries([..."hsdpr"].map(k => { const i = document
 
 // draws the card: black on white for the printer (10.5 by 14.8 cm at 300 dots an inch), or dark in the shape of a phone
 function paint() {
-  const cv = document.createElement("canvas"), W = cv.width = 1240, H = cv.height = paper ? 1754 : 2640, g = cv.getContext("2d"), c = B.chart(r), K = inks(), face = getComputedStyle(document.body).fontFamily, ink = paper ? "#0b1016" : "#fff", soft = paper ? "#4a525c" : "#c3cad3", m = paper ? 58 : 70;
+  const cv = document.createElement("canvas"), W = cv.width = 1240, H = cv.height = paper ? 1754 : 2640, g = cv.getContext("2d", window.UI.PICTURE), c = B.chart(r), K = inks(), face = getComputedStyle(document.body).fontFamily, ink = paper ? "#0b1016" : "#fff", soft = paper ? "#4a525c" : "#c3cad3", m = paper ? 58 : 70;
   const text = (s, x, y, size, weight, color, at) => { g.font = `${weight} ${size}px ${face}`; g.fillStyle = color; g.textAlign = at || "left"; g.fillText(s, x, y); }, fit = (s, x, y, size, weight, color) => { g.font = `${weight} ${size}px ${face}`; text(s, x, y, Math.min(size, size * (W - 2 * m) / g.measureText(s).width), weight, color); };
   const tile = (k, x, y, w, h) => { g.globalAlpha = paper ? k === "h" ? .14 : .36 : 1; g.fillStyle = K[k]; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, 9); else g.rect(x, y, w, h); g.fill(); g.globalAlpha = 1; };
   g.fillStyle = paper ? "#fff" : "#0b1016"; g.fillRect(0, 0, W, H); g.textBaseline = "middle"; const top = m + (paper ? 0 : 90); text("Basic strategy", m, top + 36, 76, 800, ink); fit(signs(), m, top + 108, 34, 500, soft);
