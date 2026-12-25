@@ -98,6 +98,15 @@ const site = http.createServer((q, r) => { const f = path.join(root, decodeURICo
       if (!await run(() => !!document.querySelector("#listen"))) return ok("a button to listen", false); await click("#listen"); const where = () => run(() => window.Listen.now && [window.Listen.now.i, window.Listen.now.run, window.Listen.now.note]), a = await where(); let b = a; const end = Date.now() + 60000;
       while (Date.now() < end && !(b && b[0] >= 2)) { await wait(500); b = await where(); } ok("the voice reads on by itself", b && b[0] >= 2, [a, b, names.length]); await shot("listen"); await run(() => { const x = document.querySelector('.ls-bar [data-ls="stop"], .ls-bar [data-ls="end"], .ls-bar [data-ls="close"]'); if (x) x.click(); }); ok("no errors", !(await run(() => window.__errs)).length, await run(() => window.__errs));
     },
+    async canvas() {
+      await open("card"); await wait(1500);
+      const r = await later(async () => { const out = {}, D = window.HTMLCanvasElement.prototype; const im = document.querySelector("#pkt-img"); out.img = [im.src.length, im.src.slice(0, 40), im.complete, im.naturalWidth];
+        const t0 = performance.now(), cv = window.Card.paint(); out.size = [cv.width, cv.height, Math.round(performance.now() - t0)]; const u = cv.toDataURL("image/png"); out.url = [u.length, u.slice(0, 60)];
+        out.blob = await new Promise(f => { try { cv.toBlob(b => f(b ? [b.size, b.type] : "no blob"), "image/png"); setTimeout(() => f("late"), 5000); } catch (e) { f(String(e)); } });
+        for (const [w, h] of [[100, 100], [1000, 1000], [2000, 1414], [2048, 2048], [2480, 3508]]) for (const how of [undefined, { willReadFrequently: true }]) { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", how); if (!g) { out[w + "x" + h + (how ? "cpu" : "")] = "no context"; continue; } g.fillStyle = "#c00"; g.fillRect(0, 0, w, h / 2); g.fillStyle = "#fff"; g.font = "50px serif"; g.fillText("A", 50, 80); const q = c.toDataURL("image/png"); let px; try { px = [...g.getImageData(5, 5, 1, 1).data].join(); } catch (e) { px = String(e); } out[w + "x" + h + (how ? "cpu" : "")] = [q.length, q.slice(0, 24), px]; }
+        const i2 = new Image(); i2.src = u; out.decode = await i2.decode().then(() => [i2.naturalWidth, i2.naturalHeight], e => String(e)); return out; });
+      console.log("     " + JSON.stringify(r)); console.log("     " + JSON.stringify(await run(() => window.__errs)));
+    },
     async ask() {
       await open("home"); await click("[data-ask]"); await wait(700); const t = await run(() => { const d = document.querySelector("dialog[open]"); return d ? d.textContent.replace(/\s+/g, " ").slice(0, 300) : ""; }); ok("the coach opens", t.length > 40 && !/undefined|null/.test(t), t); await shot("ask"); ok("no errors", !(await run(() => window.__errs)).length, await run(() => window.__errs));
     }
