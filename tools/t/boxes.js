@@ -34,7 +34,7 @@ const press = ([seed, i]) => {
   const low = Math.min(...L.map(e => D[key(e)] || 0)) + (rnd() < .35 ? 3 : 0), few = L.filter(e => (D[key(e)] || 0) <= low), e = few[Math.floor(rnd() * few.length)]; D[key(e)] = (D[key(e)] || 0) + 1; const name = (e.getAttribute("aria-label") || e.textContent || e.tagName).trim().replace(/\s+/g, " ").slice(0, 30);
   if (e.tagName === "SELECT") { e.selectedIndex = Math.floor(rnd() * e.options.length); e.dispatchEvent(new Event("change", { bubbles: true })); } else if (e.type === "range") { e.value = String(+e.min + rnd() * (e.max - e.min)); e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); } else e.click(); return name;
 };
-module.exports = look; // friends.js looks at the pages of the class with it
+module.exports = Object.assign(look, { press, GO }); // friends.js looks at the pages of the class with it, buttons.js presses the same way
 if (require.main === module) (async () => {
   const site = await serve(args[0]), b = await chromium.launch(); let bad = 0, n = 0;
   await Promise.all(sizes.map(async size => {

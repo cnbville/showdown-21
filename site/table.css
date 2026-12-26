@@ -60,12 +60,12 @@
 
 /* ---------- betting and the row under the table ---------- */
 .ask-line{font-size:16px;line-height:1.4}.ask-line span{color:var(--fg2)}
-.betdock{display:grid;gap:12px;padding:14px 18px;border-radius:var(--radius-lg);background:rgba(0,0,0,.3)}
+.betdock{position:relative;z-index:1;display:grid;gap:12px;padding:14px 18px;border-radius:var(--radius-lg);background:rgba(0,0,0,.3)} /* 1: the shadow of the panel beside it does not fall on the white button */
 .betrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.betrow output{min-width:84px;text-align:center}.betrow .st-btn.primary{margin-left:auto;min-width:132px}
 .st .betrow .st-icon-btn{font-size:22px;font-weight:700;width:44px;height:44px}
 /* beside the coach, in a small window or on a tablet: everything in one row, so that "Deal" stays on the screen */
 @media (min-width:761px) and (max-width:1060px){.betrow{gap:8px}.betrow output{min-width:58px}.st .betrow .st-btn.primary{min-width:90px;padding-inline:16px}}
-.table-room .action-bar [data-act]:disabled{opacity:.35}.action-bar [data-act] small{font-size:13px;font-weight:600;opacity:.75;margin-left:2px}
+.table-room .action-bar [data-act]:disabled:not(.primary){opacity:.45}.action-bar [data-act] small{font-size:13px;font-weight:600;opacity:.75;margin-left:2px}
 .action-bar [data-ins]{flex:1 1 160px;min-height:52px}
 .cbox{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:8px}.cbox div{display:grid;gap:4px;padding:12px;border-radius:var(--radius-md);background:var(--fill-1)}.cbox small{font-size:12.500px;color:var(--fg2)}.cbox b{font-stretch:68%;font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
 .ranks-list{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:r}.ranks-list li{counter-increment:r;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 8px;border-radius:10px;font-variant-numeric:tabular-nums}.ranks-list li::before{content:counter(r);color:var(--fg2);font-weight:700}.ranks-list span{font-stretch:75%;font-weight:800;font-size:18px}.ranks-list .me{background:var(--fill-2)}
