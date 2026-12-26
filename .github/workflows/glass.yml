@@ -1,0 +1,30 @@
+name: Glass
+
+# The app with the web engine of Safari 18.2, before and after: are the glass buttons white?
+on:
+  push:
+    branches: ['try/glass']
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: ${{ matrix.site }}
+    runs-on: macos-15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [before, after]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - if: matrix.site == 'before'
+        run: git checkout origin/main -- site
+      - run: sw_vers; npx -y playwright@1.49.1 install webkit; ls ~/Library/Caches/ms-playwright/*
+      - run: python3 mac/build.py && python3 -m pip install -q --break-system-packages pillow numpy
+      - run: ENGINE=$(echo ~/Library/Caches/ms-playwright/webkit-2104) python3 mac/painted.py 1/1 '^(home|courses|lesson-start-(card-values|dealer|round)|drill-(hard|totals|payouts)|decisions-blackjack-from-zero|exam-blackjack-from-zero|daily|best-move|plan|table-solo|lab|class|train|sprint|placement|library-tools|you|visits)$'
+      - if: always()
+        run: for f in out/pictures/*.jpg; do echo "PICTURE $(basename "$f")"; base64 -i "$f" | tr -d '\n' | fold -w 2000; echo; echo "END"; done
