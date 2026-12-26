@@ -122,12 +122,13 @@ node tools/t/boxes.js site phone --press=14        # the same look after every p
 node tools/t/buttons.js site                      # every button, chip and link at rest, under the pointer, pressed, with the keyboard on it, chosen and switched off, in the dark and the light look: can its text be read, also in the moments in between, has it the type it asks for, does it stand still?
 node tools/t/rules.js site                        # does the browser know every style rule? It leaves out what it does not know, without a word. PLAYWRIGHT=<folder of playwright 1.48.2> … rules.js site webkit asks the Safari of October 2024
 node tools/t/answers.js site                      # question after question: is each new one on the screen with all its answers, on a small phone and in a small window? (--seed=2: other questions)
+tools/older.sh xvfb-run -a node tools/t/webkit.js site     # the same as the next line, in the WebKit of December 2024, the time of macOS 15.2 (tools/older.sh 2.44 …: the one of spring 2024)
 xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the engine family of Safari and iPhones (parts: pages, learn, onto, table, watch, ask, night, cert; MONKEY=95,1 … webkit.js site '' 1280x900 monkey presses at random there). On a Mac the same command drives the real Safari
 ```
 
 On 25 December 2026 all pages and the most important paths were tried in Safari 27 on macOS 26, on a Mac at GitHub (`safari.yml`).
 
-All these tests ask the page. They do not see what only a real Mac draws wrong. `mac/painted.py` looks at the screen of a Mac instead. Seven rules come from what was found there:
+All these tests ask the page. They do not see what only a real Mac draws wrong. `mac/painted.py` looks at the screen of a Mac instead. Nine rules come from what was found there and in older engines:
 
 - No CSS columns around glass cards, because the second column stays empty. `UI.stacks` makes two plain stacks.
 - No large blur. It ends in a hard edge. The soft lights of a room are painted instead (`.st-room > i` in `site/school.css`).
@@ -136,10 +137,12 @@ All these tests ask the page. They do not see what only a real Mac draws wrong. 
 - No frosted glass, so no `backdrop-filter` anywhere. On a MacBook with macOS 15.2 the glass buttons came out solid white, and their light text was gone. No Mac at GitHub shows it, not even with a web engine of that time, so `buttons.js` looks for the blur itself. WebKit bug 282581, repaired in November 2024, describes a fault like it. The see-through fills stay, and `site/school.css` switches the blur off for everything that `site/showtime.css` brings along. What has the page passing behind it, like the bars, is closed.
 - A rolling row hides its bar in one way only. With `scrollbar-width:none` and `::-webkit-scrollbar` together an engine from the time of macOS 15.2 leaves a small grey stub in the corner.
 - A line under a text gets its kind and its color in steps of their own: `text-decoration-line`, `text-decoration-style`, `text-decoration-color`. Safari did not know `text-decoration:underline dotted` for long and left out the whole rule, so nobody saw which words open their meaning. `rules.js` finds every rule that an engine does not know.
+- The school draws its sliders itself (`.st input[type="range"]` in `site/school.css`). A Mac of 2024 has a nearly black line there, also on a dark page. The light part of the line needs to know how far the knob is, so a script that moves a slider calls `UI.along`.
+- No color that gets mixed has a channel of exactly 255 or 0, besides white and black. A WebKit of spring 2024 never comes to an end when it mixes the gold `#ffd60a`, and the page freezes. `--gold` and `--live` are one step away from that in `site/school.css`.
 
 The Macs at GitHub are set to "Reduce motion", so `mac/test.py` never sees the normal movement of the school. `mac/painted.py` takes the rules for it out of its copy and walks with the normal movement. Two of the rules, about growing and about turning white, were found in films of single buttons made the same way.
 
-A new page goes into `tools/pages.js`. The tests that open every page take the list from there.
+A new page goes into `tools/pages.js`. The tests that open every page take the list from there. Something new that opens on a click goes into the second list there, for the walk on a Mac.
 
 `tools/all.sh 3 <folder> "name|command" ...` runs several side by side.
 

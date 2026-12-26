@@ -7,6 +7,9 @@
 *,*::before,*::after,::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root{--chrome:#0c0d11}
 :root[data-theme="light"]{--chrome:#fafafc}
+/* red and gold, one step away from the edge of what a screen can show. An engine of spring 2024 never comes to an end when it mixes a color that lies right on that edge */
+:root{--live:#fe375f;--gold:#fed60a}
+:root[data-theme="light"]{--gold:#a67c01}
 /* a button or a field has nothing of the look that the system gives it */
 .st :is(button,textarea,input:not([type="range"],[type="radio"])){-webkit-appearance:none;appearance:none}
 /* the base sheet hides the bar of a rolling row in two ways at once. Some Macs then leave a stub of it in the corner, so only one way counts here. Firefox has only the other one */
