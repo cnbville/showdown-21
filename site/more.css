@@ -92,7 +92,7 @@ body:has(.ls-bar) .page-room{padding-bottom:150px}body:has(.ls-bar) #toast{botto
 .find mark{background:none;color:var(--fg);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}a.find:is(:hover,:focus-visible) > b{text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- the strategy card ---------- */
-.pkt{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px, 380px);gap:var(--space-7);align-items:start}.pkt img{display:block;width:100%;max-width:560px;height:auto;margin-inline:auto;border-radius:var(--radius-md);box-shadow:var(--lift)}
+.pkt{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px, 380px);gap:var(--space-7);align-items:start}.pkt img{display:block;width:100%;max-width:560px;height:auto;margin-inline:auto;border-radius:var(--radius-md)}
 @media (max-width:900px){.pkt{grid-template-columns:minmax(0,1fr)}.pkt section{order:-1}}
 
 /* ---------- Blackjack Switch ---------- */
@@ -117,7 +117,7 @@ body:has(.ls-bar) .page-room{padding-bottom:150px}body:has(.ls-bar) #toast{botto
 .paint-bar{position:sticky;top:74px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 -8px;padding:8px;border-radius:18px;background:#0d1118;box-shadow:0 0 0 1px var(--line, rgba(255,255,255,.14)), 0 12px 24px rgba(0,0,0,.35)}.paint-bar .count{padding-inline:4px 8px}
 .paint-acts{display:flex;flex-wrap:wrap;gap:8px}.st .paint-acts button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:var(--k);color:#fff;font-weight:800;font-size:15px;box-shadow:0 6px 16px rgba(0,0,0,.35)}.st .paint-acts button[aria-pressed="true"]{box-shadow:0 0 0 3px #fff}
 .paint .strat td button{background:var(--k, rgba(255,255,255,.1));touch-action:pan-y;user-select:none;-webkit-user-select:none}.paint .strat td button.off{box-shadow:inset 0 0 0 2px #fff}
-.st .paint .strat th button{min-height:30px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+.st .paint .strat th button{min-height:30px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration-line:underline;text-decoration-style:dotted;text-underline-offset:3px}
 @media (max-width:520px){.st .paint-acts button{padding:0 12px}}
 /* the row "New in the school" can be put away on a phone too, where the arrows of a row are hidden */
 @media (max-width:760px){.shelf-nav #news-off{display:inline-block;min-height:32px}}

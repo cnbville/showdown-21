@@ -243,7 +243,7 @@ a.courserow:hover{transform:translateY(-4px)}
 @media (max-width:520px){.st-table :is(td,th){padding-inline:9px}.st-table.fit :is(td,th){padding-inline:4px}.st-table.fit td{font-size:14px}}
 .goals{margin:0;padding-left:18px;display:grid;gap:8px;color:var(--fg2);font-size:14px}.goals.big{font-size:16px;max-width:60ch}.goals b{color:var(--fg)}
 /* a word with a meaning */
-.st button.gl{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--fg);text-align:inherit;text-decoration:underline dotted color-mix(in oklab, var(--fg) 55%, transparent);text-decoration-thickness:1.5px;text-underline-offset:.22em}
+.st button.gl{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--fg);text-align:inherit;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:color-mix(in oklab, var(--fg) 55%, transparent);text-decoration-thickness:1.5px;text-underline-offset:.22em}
 .st button.gl.soft{font-weight:inherit;color:inherit}
 .gl-one{white-space:nowrap}.gl-one .gl{white-space:normal}
 .st button.gl:hover,.st button.gl[aria-expanded]{text-decoration-style:solid}

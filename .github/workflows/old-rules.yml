@@ -1,0 +1,32 @@
+name: Old rules
+
+# Only on a branch, to look something up: which style rules do older engines not know?
+on:
+  push:
+    branches: ['try/rules']
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: ${{ matrix.playwright }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { playwright: 1.48.2, on: ubuntu-24.04 }
+          - { playwright: 1.40.1, on: ubuntu-22.04 }
+          - { playwright: 1.30.0, on: ubuntu-22.04 }
+          - { playwright: 1.27.1, on: ubuntu-22.04 }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - run: mkdir -p /tmp/old && cd /tmp/old && npm init -y > /dev/null && npm i playwright@${{ matrix.playwright }} && npx playwright install --with-deps webkit
+      - if: always()
+        run: PLAYWRIGHT=/tmp/old/node_modules/playwright node tools/t/rules.js site webkit
+      - if: always()
+        run: git archive ${{ github.sha }}~1 site | tar x -C /tmp && PLAYWRIGHT=/tmp/old/node_modules/playwright node tools/t/rules.js /tmp/site webkit
