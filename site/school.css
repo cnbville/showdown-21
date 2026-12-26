@@ -9,6 +9,8 @@
 :root[data-theme="light"]{--chrome:#fafafc}
 /* a button or a field has nothing of the look that the system gives it */
 .st :is(button,textarea,input:not([type="range"],[type="radio"])){-webkit-appearance:none;appearance:none}
+/* the base sheet hides the bar of a rolling row in two ways at once. Some Macs then leave a stub of it in the corner, so only one way counts here. Firefox has only the other one */
+@supports selector(::-webkit-scrollbar){.st :is(.st-chips,.st-rail,.st-cards){scrollbar-width:auto}}
 .st .st-sheet{background:var(--raised)}
 .st .st-poster .st-pill{background:rgba(0,0,0,.62)}
 html{scroll-padding-top:84px}

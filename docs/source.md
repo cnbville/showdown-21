@@ -126,13 +126,14 @@ xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the en
 
 On 25 December 2026 all pages and the most important paths were tried in Safari 27 on macOS 26, on a Mac at GitHub (`safari.yml`).
 
-All these tests ask the page. They do not see what only a real Mac draws wrong. `mac/painted.py` looks at the screen of a Mac instead. Five rules come from what was found there:
+All these tests ask the page. They do not see what only a real Mac draws wrong. `mac/painted.py` looks at the screen of a Mac instead. Six rules come from what was found there:
 
 - No CSS columns around glass cards, because the second column stays empty. `UI.stacks` makes two plain stacks.
 - No large blur. It ends in a hard edge. The soft lights of a room are painted instead (`.st-room > i` in `site/school.css`).
 - No button grows with its text. A Mac enlarges the finished picture of the button: the text gets soft and jumps. Under the pointer only the white surface grows (`.st-btn.primary::before` in `site/school.css`). A `box-shadow` around it leaves a thin line on a Mac.
 - What turns white turns white at once. If the surface fades, dark text is lost on it for a tenth of a second: on every button that gets chosen or switched on again, and in the bar at the top with every new page. Only glass buttons fade, under the pointer.
 - No frosted glass, so no `backdrop-filter` anywhere. On a MacBook with macOS 15.2 the glass buttons came out solid white, and their light text was gone. No Mac at GitHub shows it, not even with a web engine of that time, so `buttons.js` looks for the blur itself. WebKit bug 282581, repaired in November 2024, describes a fault like it. The see-through fills stay, and `site/school.css` switches the blur off for everything that `site/showtime.css` brings along. What has the page passing behind it, like the bars, is closed.
+- A rolling row hides its bar in one way only. With `scrollbar-width:none` and `::-webkit-scrollbar` together an engine from the time of macOS 15.2 leaves a small grey stub in the corner.
 
 The Macs at GitHub are set to "Reduce motion", so `mac/test.py` never sees the normal movement of the school. `mac/painted.py` takes the rules for it out of its copy and walks with the normal movement. Two of the rules, about growing and about turning white, were found in films of single buttons made the same way.
 
