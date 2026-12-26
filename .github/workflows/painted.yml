@@ -2,6 +2,7 @@ name: Painted
 
 # After every release: a walk through every page of the school in the app on a real Mac. Each text has to be on the screen.
 # A Mac draws with the web engine of its own system, so the walk is done twice: with the newest one, and with one from October 2024, like in macOS 15.2.
+# The older one is also asked whether it knows every style rule. An engine leaves out what it does not know, without a word.
 on:
   workflow_run:
     workflows: [Release]
@@ -20,6 +21,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  rules:
+    name: Style rules in the older engine
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm i --prefix /tmp/older playwright@1.48.2 && /tmp/older/node_modules/.bin/playwright install --with-deps webkit
+      - run: PLAYWRIGHT=/tmp/older/node_modules/playwright node tools/t/rules.js site webkit
+
   mac:
     name: ${{ matrix.engine }} engine, part ${{ matrix.part }}
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'

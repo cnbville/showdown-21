@@ -15,7 +15,7 @@ It is a plain static site. There is no framework and no build tool to install. "
 | `engine/` | The blackjack engine (exact odds, charts, index plays). Copied into `site/js/` |
 | `tools/` | Format description (`SPEC.md`), checks, build step and tests |
 | `mac/` | The Mac app that updates itself, see [mac/README.md](../mac/README.md) |
-| `.github/workflows/` | What GitHub does with a push: `release.yml` tests, builds and releases, `arrives.yml` looks after every release whether an installed app takes it, `painted.yml` walks through every page on a Mac after every release and looks whether each text is on the screen, with the newest web engine and with an older one, `macs.yml` tries the app on four kinds of Mac, `safari.yml` opens every page in the real Safari |
+| `.github/workflows/` | What GitHub does with a push: `release.yml` tests, builds and releases, `arrives.yml` looks after every release whether an installed app takes it, `painted.yml` walks through every page on a Mac after every release and looks whether each text is on the screen, with the newest web engine and with an older one, and asks the older one whether it knows every style rule, `macs.yml` tries the app on four kinds of Mac, `safari.yml` opens every page in the real Safari |
 
 ## What is where in `site/js/`
 
@@ -120,13 +120,14 @@ node tools/t/bars.js site 1280x800                # every page with scroll bars 
 node tools/t/boxes.js site phone narrow window     # every page: texts that touch each other, are cut off or stand outside their card (also: desk, air, tablet, small)
 node tools/t/boxes.js site phone --press=14        # the same look after every press of a button, on the pages that change while somebody goes on (--seed=2: other cards)
 node tools/t/buttons.js site                      # every button, chip and link at rest, under the pointer, pressed, with the keyboard on it, chosen and switched off, in the dark and the light look: can its text be read, also in the moments in between, has it the type it asks for, does it stand still?
+node tools/t/rules.js site                        # does the browser know every style rule? It leaves out what it does not know, without a word. PLAYWRIGHT=<folder of playwright 1.48.2> … rules.js site webkit asks the Safari of October 2024
 node tools/t/answers.js site                      # question after question: is each new one on the screen with all its answers, on a small phone and in a small window? (--seed=2: other questions)
 xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the engine family of Safari and iPhones (parts: pages, learn, onto, table, watch, ask, night, cert; MONKEY=95,1 … webkit.js site '' 1280x900 monkey presses at random there). On a Mac the same command drives the real Safari
 ```
 
 On 25 December 2026 all pages and the most important paths were tried in Safari 27 on macOS 26, on a Mac at GitHub (`safari.yml`).
 
-All these tests ask the page. They do not see what only a real Mac draws wrong. `mac/painted.py` looks at the screen of a Mac instead. Six rules come from what was found there:
+All these tests ask the page. They do not see what only a real Mac draws wrong. `mac/painted.py` looks at the screen of a Mac instead. Seven rules come from what was found there:
 
 - No CSS columns around glass cards, because the second column stays empty. `UI.stacks` makes two plain stacks.
 - No large blur. It ends in a hard edge. The soft lights of a room are painted instead (`.st-room > i` in `site/school.css`).
@@ -134,6 +135,7 @@ All these tests ask the page. They do not see what only a real Mac draws wrong. 
 - What turns white turns white at once. If the surface fades, dark text is lost on it for a tenth of a second: on every button that gets chosen or switched on again, and in the bar at the top with every new page. Only glass buttons fade, under the pointer.
 - No frosted glass, so no `backdrop-filter` anywhere. On a MacBook with macOS 15.2 the glass buttons came out solid white, and their light text was gone. No Mac at GitHub shows it, not even with a web engine of that time, so `buttons.js` looks for the blur itself. WebKit bug 282581, repaired in November 2024, describes a fault like it. The see-through fills stay, and `site/school.css` switches the blur off for everything that `site/showtime.css` brings along. What has the page passing behind it, like the bars, is closed.
 - A rolling row hides its bar in one way only. With `scrollbar-width:none` and `::-webkit-scrollbar` together an engine from the time of macOS 15.2 leaves a small grey stub in the corner.
+- A line under a text gets its kind and its color in steps of their own: `text-decoration-line`, `text-decoration-style`, `text-decoration-color`. Safari did not know `text-decoration:underline dotted` for long and left out the whole rule, so nobody saw which words open their meaning. `rules.js` finds every rule that an engine does not know.
 
 The Macs at GitHub are set to "Reduce motion", so `mac/test.py` never sees the normal movement of the school. `mac/painted.py` takes the rules for it out of its copy and walks with the normal movement. Two of the rules, about growing and about turning white, were found in films of single buttons made the same way.
 
