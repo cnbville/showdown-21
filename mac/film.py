@@ -2,9 +2,9 @@
 """Only on this branch: films of white buttons in the app on a real Mac, with the real pointer, once with movement and once with "Reduce motion"."""
 import json, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+MOTION = sys.argv.pop(1) == 'motion'
 import build, painted, test, white
 
-MOTION = sys.argv[1] == 'motion'
 SPOTS = [['home', '.st-hero .st-btn.primary', 0], ['plan', '#pl-save', 0], ['table-solo', '.betrow .st-btn.primary', 1], ['play', '.daily .st-btn.primary', 0], ['plan', '.pl-row button[aria-pressed="false"]', 1], ['best-move', '.bm-pad button[aria-pressed="false"]', 1], ['casino', '.st-chips button[aria-pressed="false"]', 1], ['home', '.st-tabs a[href="#play"]', 1], ['library', '.st-chips a:not([aria-current])', 1], ['drill-hard', '.opts .st-btn', 1], ['you', '.st-btn.glass', 0]]
 TOUR = r"""
 window.addEventListener("load", () => setTimeout(async () => {
