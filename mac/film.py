@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MOTION = sys.argv.pop(1) == 'motion'
 import build, painted, test, white
 
-SPOTS = [['home', '.st-hero .st-btn.primary', 0], ['plan', '#pl-save', 0], ['table-solo', '.betrow .st-btn.primary', 1], ['play', '.daily .st-btn.primary', 0], ['plan', '.pl-row button[aria-pressed="false"]', 1], ['best-move', '.bm-pad button[aria-pressed="false"]', 1], ['casino', '.st-chips button[aria-pressed="false"]', 1], ['home', '.st-tabs a[href="#play"]', 1], ['library', '.st-chips a:not([aria-current])', 1], ['drill-hard', '.opts .st-btn', 1], ['you', '.st-btn.glass', 0]]
+SPOTS = [['home', '.st-hero .st-btn.primary', 0], ['home', '.st-hero .st-btn.glass', 0], ['plan', '#pl-save', 1], ['table-solo', '.betrow .st-btn.primary', 0], ['play', '.daily .st-btn.primary', 0], ['best-move', '.bm-pad button[aria-pressed="false"]', 1], ['casino', '.st-chips button[aria-pressed="false"]', 1], ['drill-hard', '.opts .st-btn', 1], ['night', '#bn-book', 0], ['lesson-start-goal', '#start-check', 0], ['table-solo', '.table-head .st-btn.glass.small', 0]]
 TOUR = r"""
 window.addEventListener("load", () => setTimeout(async () => {
   const tell = s => webkit.messageHandlers.update.postMessage("note " + s), wait = ms => new Promise(f => setTimeout(f, ms));
@@ -49,7 +49,7 @@ def main():
                 if not line.startswith('film '): continue
                 s = json.loads(line[5:]); x, y, w, h = s['box']; m = 26; name = f"{'move' if MOTION else 'calm'}-{s['id']:02}-{s['page']}"; f = f'{test.PICTURES}/{name}.mov'; print(name, s['t'], s['sel'], [X + x, Y + y, w, h], flush=True)
                 r = subprocess.Popen(['screencapture', '-x', '-v', '-V', '4', '-R', f'{int(X + x - m)},{int(Y + y - m)},{int(w + 2 * m)},{int(h + 2 * m)}', f], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT); time.sleep(1.6)
-                cx, cy = X + x + w / 2, Y + y + h / 2; point('m', cx - w / 2 - 14, cy); time.sleep(.05); point('m', cx, cy); time.sleep(.9)
+                cx, cy = (X + x + w - 20, Y + y + h - 6) if w > 60 else (X + x + w / 2, Y + y + h - 8); point('m', X + x - 14, cy); time.sleep(.05); point('m', cx, cy); time.sleep(.9)
                 if s['press']: point('d', cx, cy); time.sleep(.08); point('u', cx, cy)
                 time.sleep(1.1); point('m', X + 5, Y + 300)
                 try: r.wait(timeout=6)

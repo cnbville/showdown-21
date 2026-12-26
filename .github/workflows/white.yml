@@ -16,7 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         on: [macos-15, macos-26]
-        how: [motion, calm]
+        how: [motion]
+        include: [{ on: macos-26, how: calm }]
     steps:
       - uses: actions/checkout@v6
       - run: python3 mac/build.py && python3 -m pip install -q --break-system-packages pillow numpy

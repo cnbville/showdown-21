@@ -280,7 +280,7 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 .w-band{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 36px;align-items:start;min-height:150px;padding-top:4px}
 .w-cap{font-size:21px;line-height:1.45;max-width:60ch;text-wrap:pretty;color:var(--fg);outline:none}.w-cap .st-pill{margin-right:10px;vertical-align:3px}
 .w-text{display:grid;gap:14px;animation:st-fade .25s both}
-.w-opts{display:flex;flex-wrap:wrap;gap:10px}.w-opts i{font-style:normal;font-size:13px;opacity:.6;font-weight:600}.st .w-opts .st-btn{min-height:50px;gap:10px;text-align:left}
+.w-opts{display:flex;flex-wrap:wrap;gap:10px}.w-opts i{font-style:normal;font-size:13px;opacity:.82;font-weight:600}.st .w-opts .st-btn{min-height:50px;gap:10px;text-align:left}
 .w-side{display:grid;gap:14px;justify-items:end;max-width:380px}
 .w-fig{display:flex;gap:26px;justify-content:flex-end;padding-right:4px}.w-fig div{display:grid;gap:5px;justify-items:center;text-align:center}.w-fig .st-outline{font-size:58px;line-height:.86;-webkit-text-stroke-color:rgba(255,255,255,.75)}.w-fig small{font-size:13px;color:var(--fg2);max-width:14ch;line-height:1.25}
 .w-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.w-list li{padding:7px 13px;border-radius:99px;background:var(--fill-2);font-size:14px;font-weight:700}.w-list .off{background:none;box-shadow:inset 0 0 0 1px var(--edge);color:var(--fg2);font-weight:600}
@@ -342,7 +342,7 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 @media (max-width:900px){.pl-setup{grid-template-columns:minmax(0,1fr)}.pl-now{grid-template-columns:minmax(0,1fr);padding:14px}.pl-cast{min-height:0}}
 
 .pl-line{font-size:15px;color:var(--fg2);text-align:center}.pl-line a{color:var(--fg);font-weight:700}.w-end .pl-line{text-align:left}
-.linkish{border:0;background:none;padding:4px 0;color:var(--fg);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.st button.linkish{font-size:inherit;font-weight:700}
+.linkish{border:0;background:none;padding:4px 0;color:var(--fg);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.st button.linkish{color:var(--fg);font-size:inherit;font-weight:700}
 
 /* ---------- casino visits ---------- */
 .nt-tiles{grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:10px}.nt-tiles div{padding:14px 16px}.nt-tiles b{font-size:40px}

@@ -65,7 +65,7 @@
 .st .betrow .st-icon-btn{font-size:22px;font-weight:700;width:44px;height:44px}
 /* beside the coach, in a small window or on a tablet: everything in one row, so that "Deal" stays on the screen */
 @media (min-width:761px) and (max-width:1060px){.betrow{gap:8px}.betrow output{min-width:58px}.st .betrow .st-btn.primary{min-width:90px;padding-inline:16px}}
-.table-room .action-bar [data-act]:disabled{opacity:.35}.action-bar [data-act] small{font-size:13px;font-weight:600;opacity:.75;margin-left:2px}
+.table-room .action-bar [data-act]:disabled:not(.primary){opacity:.45}.action-bar [data-act] small{font-size:13px;font-weight:600;opacity:.75;margin-left:2px}
 .action-bar [data-ins]{flex:1 1 160px;min-height:52px}
 .cbox{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:8px}.cbox div{display:grid;gap:4px;padding:12px;border-radius:var(--radius-md);background:var(--fill-1)}.cbox small{font-size:12.500px;color:var(--fg2)}.cbox b{font-stretch:68%;font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
 .ranks-list{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:r}.ranks-list li{counter-increment:r;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 8px;border-radius:10px;font-variant-numeric:tabular-nums}.ranks-list li::before{content:counter(r);color:var(--fg2);font-weight:700}.ranks-list span{font-stretch:75%;font-weight:800;font-size:18px}.ranks-list .me{background:var(--fill-2)}
