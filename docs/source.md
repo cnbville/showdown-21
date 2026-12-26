@@ -15,7 +15,7 @@ It is a plain static site. There is no framework and no build tool to install. "
 | `engine/` | The blackjack engine (exact odds, charts, index plays). Copied into `site/js/` |
 | `tools/` | Format description (`SPEC.md`), checks, build step and tests |
 | `mac/` | The Mac app that updates itself, see [mac/README.md](../mac/README.md) |
-| `.github/workflows/` | What GitHub does with a push: `release.yml` tests, builds and releases, `arrives.yml` looks after every release whether an installed app takes it, `painted.yml` walks through every page on a Mac after every release and looks whether each text is on the screen, `macs.yml` tries the app on four kinds of Mac, `safari.yml` opens every page in the real Safari |
+| `.github/workflows/` | What GitHub does with a push: `release.yml` tests, builds and releases, `arrives.yml` looks after every release whether an installed app takes it, `painted.yml` walks through every page on a Mac after every release and looks whether each text is on the screen, with the newest web engine and with an older one, `macs.yml` tries the app on four kinds of Mac, `safari.yml` opens every page in the real Safari |
 
 ## What is where in `site/js/`
 
@@ -132,7 +132,7 @@ All these tests ask the page. They do not see what only a real Mac draws wrong. 
 - No large blur. It ends in a hard edge. The soft lights of a room are painted instead (`.st-room > i` in `site/school.css`).
 - No button grows with its text. A Mac enlarges the finished picture of the button: the text gets soft and jumps. Under the pointer only the white surface grows (`.st-btn.primary::before` in `site/school.css`). A `box-shadow` around it leaves a thin line on a Mac.
 - What turns white turns white at once. If the surface fades, dark text is lost on it for a tenth of a second: on every button that gets chosen or switched on again, and in the bar at the top with every new page. Only glass buttons fade, under the pointer.
-- No frosted glass, so no `backdrop-filter` anywhere. The engine of Safari 18.2 (macOS 15.2) draws a blur that lies inside another blur solid white. The light text of a glass button is gone on it, and nobody can answer a question. The see-through fills stay, and `site/school.css` switches the blur off for everything that `site/showtime.css` brings along. What has the page passing behind it, like the bars, is closed.
+- No frosted glass, so no `backdrop-filter` anywhere. On a MacBook with macOS 15.2 the glass buttons came out solid white, and their light text was gone. No Mac at GitHub shows it, not even with a web engine of that time, so `buttons.js` looks for the blur itself. WebKit bug 282581, repaired in November 2024, describes a fault like it. The see-through fills stay, and `site/school.css` switches the blur off for everything that `site/showtime.css` brings along. What has the page passing behind it, like the bars, is closed.
 
 The Macs at GitHub are set to "Reduce motion", so `mac/test.py` never sees the normal movement of the school. `mac/painted.py` takes the rules for it out of its copy and walks with the normal movement. Two of the rules, about growing and about turning white, were found in films of single buttons made the same way.
 

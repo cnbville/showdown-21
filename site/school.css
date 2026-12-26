@@ -2,11 +2,13 @@
    Layout: one bar at the top, one hero or one lit room per page in the subject's colours, playing cards as the bright objects. */
 :root{--felt:#0e6b45;--rail:#1b130d;--face:#fbfaf6;--ink:#15171c;--pip:#cf1f3b;--accent:#0e6b45;--accent-2:#a71930;--miss:color-mix(in oklab, var(--live) 26%, transparent)}
 *{box-sizing:border-box}
-/* no frosted glass. Some Macs draw a blur that lies inside another blur solid white, and the light text of a glass button is gone on it. The see-through fills stay as they are.
+/* no frosted glass. Some Macs draw the blur behind a glass button as a solid white surface, and its light text is gone. The see-through fills stay as they are.
    What has the page passing behind it is closed: the bars, messages and sheets */
 *,*::before,*::after,::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root{--chrome:#0c0d11}
 :root[data-theme="light"]{--chrome:#fafafc}
+/* a button or a field has nothing of the look that the system gives it */
+.st :is(button,textarea,input:not([type="range"],[type="radio"])){-webkit-appearance:none;appearance:none}
 .st .st-sheet{background:var(--raised)}
 .st .st-poster .st-pill{background:rgba(0,0,0,.62)}
 html{scroll-padding-top:84px}

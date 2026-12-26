@@ -29,7 +29,7 @@ const look = limit => {
   const colors = r => `contrast ${r.c.toFixed(1)}, ${r.text.slice(0, 3).map(Math.round)} on ${r.ground.slice(0, 3).map(Math.round)}`;
   const say = (kind, state, e, x, what, c = 0) => out.push({ k: `${kind} | ${name(x)}`, state, what, c, t: (e.getAttribute("aria-label") || e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40) });
   let n = 0;
-  // no frosted glass: the engine of Safari 18.2 draws a blur inside another blur solid white, and light text on it is gone
+  // no frosted glass: a Mac with macOS 15.2 draws the blur behind a glass button as a solid white surface, and its light text is gone
   for (const e of document.querySelectorAll("*")) for (const part of ["", "::before", "::after"]) { const s = getComputedStyle(e, part); if ((s.backdropFilter || "none") !== "none") say("blurs what lies behind it" + part, "", e, e, s.backdropFilter); }
   for (const theme of ["dark", "light"]) {
     theme === "dark" ? html.removeAttribute("data-theme") : html.setAttribute("data-theme", theme);

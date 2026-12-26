@@ -11,7 +11,7 @@ This app is made the same way as the one of the [poker school](https://github.co
 | `build.py` | Builds the app, the .dmg, the .zip, `school.pack` and `update.json` |
 | `test.py` | Tries the finished app on a real Mac, with a small server in the place of GitHub |
 | `arrive.py` | Installs the release before the newest one and looks whether it takes the newest by itself, straight from GitHub. Only for GitHub's Macs |
-| `painted.py` | Walks through every page in the app on a real Mac and looks whether each text is on the screen. The web engine can leave something out without an error. The pages come from `tools/pages.js` |
+| `painted.py` | Walks through every page in the app on a real Mac and looks whether each text is on the screen. The web engine can leave something out without an error. The pages come from `tools/pages.js`. A second argument takes only some of them, like `1/1 '^lesson-start'` |
 | `icon.html`, `icon.js`, `icon.png` | The icon. `node mac/icon.js` draws the page as the picture |
 | `DS_Store`, `dsstore.py` | How the window of the disk image looks |
 | `fonts/` | Archivo, so that the school looks right without internet. SIL Open Font License, see `fonts/OFL.txt` |
@@ -53,4 +53,8 @@ The app calls `Update.show({ version, date, ready, busy, looked, failed, skipped
 
 `python3 mac/build.py && python3 mac/test.py` builds and tries everything on your own Mac (it needs Apple's command line tools). The test uses a copy with an id of its own and leaves your progress alone.
 
-`.github/workflows/macs.yml` does the same on four kinds of Mac, older and Intel ones too, whenever something in this folder changes. `.github/workflows/arrives.yml` and `painted.yml` run `arrive.py` and `painted.py` after every release. The pictures of the walk are in its log. `gh api repos/cnbville/showdown-21/actions/jobs/JOB/logs | python3 tools/pictures.py FOLDER` takes them out.
+`.github/workflows/macs.yml` does the same on four kinds of Mac, older and Intel ones too, whenever something in this folder changes. `.github/workflows/arrives.yml` and `painted.yml` run `arrive.py` and `painted.py` after every release.
+
+A Mac draws with the web engine of its own system, and an older one can have a fault that no newer Mac shows. So `painted.yml` does its walk twice, the second time with an engine from October 2024, like the one of macOS 15.2. On your own Mac: `npx playwright@1.48.2 install webkit`, then `ENGINE=~/Library/Caches/ms-playwright/webkit-2083 python3 mac/painted.py`. `test.py` takes `ENGINE` too. Some faults need the older macOS itself, so this does not show everything.
+
+The pictures of the walk are in its log. `gh api repos/cnbville/showdown-21/actions/jobs/JOB/logs | python3 tools/pictures.py FOLDER` takes them out.
