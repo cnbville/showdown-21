@@ -13,11 +13,12 @@ a{color:inherit}
 /* the base sheet resets the type of every button; these keep the type their component asks for */
 .st button.st-btn{font-weight:700;font-size:16px}
 .st button.st-btn.small{font-size:13px}
-/* under the pointer the surface grows, the text stays as it is: a Mac enlarges the finished picture of a button, and the text in it gets blurry */
-.st .st-btn{transition:background .18s,box-shadow .18s}
+/* under the pointer the surface of a white button grows and its text stands still. A Mac enlarges the finished picture of a button, and the text in it gets soft and jumps */
+.st .st-btn{transition:background .18s}
 .st .st-btn:is(:hover,:active){transform:none}
-.st .st-btn:hover:not(:active,:disabled){box-shadow:0 0 0 2px var(--fill-3)}
-.st .st-btn.primary:hover:not(:active,:disabled){box-shadow:0 0 0 2px var(--fg)}
+.st .st-btn.primary{position:relative;isolation:isolate}
+.st .st-btn.primary:not(:disabled)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:inherit;transition:inset .18s}
+.st .st-btn.primary:hover:not(:active)::before{inset:-2px}
 .st .st-btn.primary:active:not(:disabled){background:color-mix(in oklab, var(--fg) 88%, var(--on-fg))}
 /* switched off: light text on grey. A white button at 40% is grey with dark text, and nobody can read that */
 .st .st-btn.primary:disabled{opacity:1;background:var(--fill-2);color:var(--fg2)}
@@ -252,7 +253,7 @@ a.courserow:hover{transform:translateY(-4px)}
 .opts .st-btn{min-height:50px;padding:12px 16px;line-height:1.2}
 .opts.list .st-btn{justify-content:flex-start;text-align:left;font-weight:600}
 .opts.three .st-btn{padding-inline:8px;font-size:15px}
-.st .opts .st-btn:hover{box-shadow:none;background:var(--fill-3)}
+.st .opts .st-btn:hover{background:var(--fill-3)}
 .st .opts .st-btn:disabled{opacity:1}
 .st .opts .st-btn.right{background:color-mix(in oklab, var(--good) 62%, #000);color:#fff}
 .st .opts .st-btn.fine{background:color-mix(in oklab, var(--gold) 42%, #000);color:#fff}

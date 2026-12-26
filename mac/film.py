@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MOTION = sys.argv.pop(1) == 'motion'
 import build, painted, test, white
 
-SPOTS = [['home', '.st-hero .st-btn.primary', 0], ['home', '.st-hero .st-btn.glass', 0], ['plan', '#pl-save', 1], ['table-solo', '.betrow .st-btn.primary', 0], ['play', '.daily .st-btn.primary', 0], ['best-move', '.bm-pad button[aria-pressed="false"]', 1], ['casino', '.st-chips button[aria-pressed="false"]', 1], ['drill-hard', '.opts .st-btn', 1], ['night', '#bn-book', 0], ['lesson-start-goal', '#start-check', 0], ['table-solo', '.table-head .st-btn.glass.small', 0]]
+SPOTS = [['home', '.st-hero .st-btn.primary', 0], ['home', '.st-hero .st-btn.glass', 0], ['plan', '#pl-save', 1], ['table-solo', '.betrow .st-btn.primary', 0], ['play', '.daily .st-btn.primary', 0], ['best-move', '.bm-pad button[aria-pressed="false"]', 1], ['sprint', '.st-btn.primary', 1], ['lesson-start-goal', '#start-check', 0], ['table-solo', '.table-head .st-btn.glass.small', 0]]
 TOUR = r"""
 window.addEventListener("load", () => setTimeout(async () => {
   const tell = s => webkit.messageHandlers.update.postMessage("note " + s), wait = ms => new Promise(f => setTimeout(f, ms));
