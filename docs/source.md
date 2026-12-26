@@ -119,20 +119,21 @@ node tools/t/covered.js                           # words that something else co
 node tools/t/bars.js site 1280x800                # every page with scroll bars that take room: nothing may reach past the edge
 node tools/t/boxes.js site phone narrow window     # every page: texts that touch each other, are cut off or stand outside their card (also: desk, air, tablet, small)
 node tools/t/boxes.js site phone --press=14        # the same look after every press of a button, on the pages that change while somebody goes on (--seed=2: other cards)
-node tools/t/buttons.js site                      # every button, chip and link at rest, under the pointer, pressed, with the keyboard on it, chosen and switched off, in the dark and the light look: can its text be read, has it the type it asks for, does it stand still?
+node tools/t/buttons.js site                      # every button, chip and link at rest, under the pointer, pressed, with the keyboard on it, chosen and switched off, in the dark and the light look: can its text be read, also in the moments in between, has it the type it asks for, does it stand still?
 node tools/t/answers.js site                      # question after question: is each new one on the screen with all its answers, on a small phone and in a small window? (--seed=2: other questions)
 xvfb-run -a node tools/t/webkit.js site           # the school in WebKit, the engine family of Safari and iPhones (parts: pages, learn, onto, table, watch, ask, night, cert; MONKEY=95,1 … webkit.js site '' 1280x900 monkey presses at random there). On a Mac the same command drives the real Safari
 ```
 
 On 25 December 2026 all pages and the most important paths were tried in Safari 27 on macOS 26, on a Mac at GitHub (`safari.yml`).
 
-All these tests ask the page. They do not see what only a real Mac draws wrong. `mac/painted.py` looks at the screen of a Mac instead. Three rules come from what was found there:
+All these tests ask the page. They do not see what only a real Mac draws wrong. `mac/painted.py` looks at the screen of a Mac instead. Four rules come from what was found there:
 
 - No CSS columns around glass cards, because the second column stays empty. `UI.stacks` makes two plain stacks.
 - No large blur. It ends in a hard edge. The soft lights of a room are painted instead (`.st-room > i` in `site/school.css`).
 - No button grows with its text. A Mac enlarges the finished picture of the button: the text gets soft and jumps. Under the pointer only the white surface grows (`.st-btn.primary::before` in `site/school.css`). A `box-shadow` around it leaves a thin line on a Mac.
+- What turns white turns white at once. If the surface fades, dark text is lost on it for a tenth of a second: on every button that gets chosen or switched on again, and in the bar at the top with every new page. Only glass buttons fade, under the pointer.
 
-The Macs at GitHub are set to "Reduce motion", so `mac/test.py` never sees the normal movement of the school. `mac/painted.py` takes the rules for it out of its copy and walks with the normal movement. The third rule was found in films of single buttons made the same way.
+The Macs at GitHub are set to "Reduce motion", so `mac/test.py` never sees the normal movement of the school. `mac/painted.py` takes the rules for it out of its copy and walks with the normal movement. The last two rules were found in films of single buttons made the same way.
 
 A new page goes into `tools/pages.js`. The tests that open every page take the list from there.
 

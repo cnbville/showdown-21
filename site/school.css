@@ -14,7 +14,9 @@ a{color:inherit}
 .st button.st-btn{font-weight:700;font-size:16px}
 .st button.st-btn.small{font-size:13px}
 /* under the pointer the surface of a white button grows and its text stands still. A Mac enlarges the finished picture of a button, and the text in it gets soft and jumps */
-.st .st-btn{transition:background .18s}
+/* only the glass ones fade under the pointer. What gets chosen, answered or switched on again changes at once: on a surface that still fades to white dark text is lost for a moment */
+.st .st-btn{transition:none}
+.st .st-btn.glass:not(:disabled,.right,.fine,.wrong){transition:background .18s}
 .st .st-btn:is(:hover,:active){transform:none}
 .st .st-btn.primary{position:relative;isolation:isolate}
 .st .st-btn.primary:not(:disabled)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:inherit;transition:inset .18s}
@@ -43,7 +45,7 @@ a{color:inherit}
 .bar .inner{display:flex;align-items:center;gap:20px}
 .bar a{text-decoration:none}
 .bar .st-tabs{margin-left:auto}
-.st-tabs a{color:var(--fg2);font-weight:600;font-size:14px;padding:9px 18px;border-radius:var(--radius-full);transition:background .2s,color .2s}
+.st-tabs a{color:var(--fg2);font-weight:600;font-size:14px;padding:9px 18px;border-radius:var(--radius-full)}
 .st-tabs a:hover{color:var(--fg)}
 .st-tabs a[aria-current]{background:var(--fg);color:var(--on-fg)}
 .phonebar{position:fixed;left:0;right:0;bottom:0;z-index:50}
