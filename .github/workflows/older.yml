@@ -1,0 +1,29 @@
+name: Older
+
+# Only on a branch, to look something up: does everything work in the engine of October 2024?
+on:
+  push:
+    branches: ['try/older']
+
+permissions:
+  contents: read
+
+jobs:
+  paths:
+    name: part ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: 1, jobs: '"flow|node tools/t/flow.js site" "words|node tools/t/words.js site" "ask|node tools/t/ask.js site" "watch|node tools/t/watch.js site" "split|node tools/t/split.js site" "plan|node tools/t/plan.js site"' }
+          - { part: 2, jobs: '"tables|node tools/t/table.js 6" "two|node tools/t/two.js 20 desk" "evening|node tools/t/evening.js" "more|node tools/t/more.js" "extra|node tools/t/extra.js" "monkey|node tools/t/monkey.js 60 1 2"' }
+          - { part: 3, jobs: '"covered|node tools/t/covered.js" "cards|node tools/t/cards.js" "boxes|node tools/t/boxes.js site window" "press|node tools/t/boxes.js site window --press=14" "buttons|node tools/t/buttons.js site --press=0" "felt|node tools/t/felt.js site"' }
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm i --prefix /tmp/older playwright@1.48.2 && /tmp/older/node_modules/.bin/playwright install --with-deps webkit && npm run build
+      - run: |
+          export PLAYWRIGHT=/tmp/older/node_modules/playwright NODE_OPTIONS="--require $PWD/tools/older.js"
+          T=1000 tools/all.sh 4 out/older ${{ matrix.jobs }}
+          for f in out/older/*.end; do n=$(basename $f .end); echo "=== $n: $(cat $f)"; tail -n 60 out/older/$n.txt | cut -c1-900; done
