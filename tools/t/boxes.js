@@ -24,6 +24,8 @@ const look = () => {
   }
   T.sort((a, b) => a.t - b.t); T.forEach((a, i) => { for (let j = i + 1; j < T.length && T[j].t < a.b; j++) { const c = T[j]; if (a.k !== c.k && Math.min(a.r, c.r) - Math.max(a.l, c.l) > -2.5 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > Math.min(a.b - a.t, c.b - c.t) / 2) say("touches", a.e, `"${c.s}"`); } });
   for (const e of root.querySelectorAll(".st-panel, .drill, section")) { if (!vis(e) || e.closest("[aria-hidden=true], .st-rail")) continue; const r = e.getBoundingClientRect(), p = e.parentElement.getBoundingClientRect(); if (r.width < 150 && p.width > 320 && (e.textContent || "").trim().length > 40) say("strip", e, `${Math.round(r.width)} in ${Math.round(p.width)}`); }
+  // the light part of a slider's line ends at its knob
+  for (const e of root.querySelectorAll("input[type=range]")) if (vis(e) && Math.abs(+getComputedStyle(e).getPropertyValue("--at") - (e.value - e.min) / (e.max - e.min || 1)) > .01) say("the line of a slider", e, `${e.id} ends at ${getComputedStyle(e).getPropertyValue("--at") || "nothing"}, the knob is at ${e.value} of ${e.min} to ${e.max}`);
   return out;
 };
 // one press inside the page, the same ones every time: what was pressed least comes first. Never a link, and nothing that erases, prints or speaks

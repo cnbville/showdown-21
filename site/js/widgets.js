@@ -5,7 +5,7 @@ const P = window.BJ, C = window.Coach, R = window.Round, { $, $$, esc, md, pct, 
 let uidN = 0;
 const W = {}, TITLE = {};
 const def = (id, title, note, fn) => { TITLE[id] = [title, note]; W[id] = fn; };
-const slider = (id, label, min, max, step, val, fmt) => `<label class="slide" for="${id}"><span>${label}</span><output id="${id}-o">${fmt ? fmt(val) : val}</output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
+const slider = (id, label, min, max, step, val, fmt) => `<label class="slide" for="${id}"><span>${label}</span><output id="${id}-o">${fmt ? fmt(val) : val}</output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" style="--at:${(val - min) / (max - min)}"></label>`;
 function bindSliders(el, defs, draw) { defs.forEach(d => { const i = $("#" + d.id, el), o = $("#" + d.id + "-o", el); i.addEventListener("input", () => { o.textContent = d.fmt ? d.fmt(+i.value) : i.value; draw(); }); }); }
 const chips = (name, list, on) => `<div class="st-chips wrap" role="group" aria-label="${esc(name)}">${list.map(([v, t]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(v) === String(on)}">${esc(t)}</button>`).join("")}</div>`;
 const press = (box, v) => $$("button", box).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === String(v))));

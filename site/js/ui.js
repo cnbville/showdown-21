@@ -161,5 +161,8 @@ function stacks(el) {
   el.append(...[all.slice(0, cut), all.slice(cut)].map(list => { const d = document.createElement("div"); d.className = "stack"; d.append(...list); return d; }));
 }
 
-window.UI = { online, stacks, PICTURE, copy, settle, twice, onto, stayOn, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, totalOf, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
+// school.css draws the sliders, and the light part of a line has to know how far its knob is (--at, from 0 to 1). A script that moves a slider says so with along
+const along = i => i.style.setProperty("--at", i.max - i.min ? (i.value - i.min) / (i.max - i.min) : 1);
+document.addEventListener("input", e => { if (e.target.type === "range") along(e.target); }, true);
+window.UI = { online, stacks, along, PICTURE, copy, settle, twice, onto, stayOn, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, totalOf, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
 })();
