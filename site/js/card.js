@@ -33,9 +33,11 @@ async function show() { try { await Promise.all([500, 700, 800].map(w => documen
 const door = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.keep;
 window.Paper = { kept: how => { if (how !== "declined") toast(how === "kept" ? "Picture saved" : "The picture was not saved"); } };
 const files = window.claude && window.claude.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve("own");
+// not toBlob: that waits until the browser has nothing else to do, a second on a quiet computer and more than six on a busy one
+const png = picture => { const t = atob(picture.toDataURL("image/png").split(",")[1]), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return new Blob([b], { type: "image/png" }); };
 async function keep(picture, filename, how) {
   if (how === "own" && door) return door.postMessage({ name: filename, data: picture.toDataURL("image/png").split(",")[1] });
-  const data = await new Promise(ok => picture.toBlob(ok, "image/png"));
+  const data = png(picture);
   if (how !== "own") { try { await how.save({ filename, data }); toast("Picture saved"); } catch (e) { toast("The picture was not saved"); } return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
